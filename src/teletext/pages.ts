@@ -169,8 +169,8 @@ const about: PageDef = {
       [s("Head of Web Design", "w")],
       [s("at "), s("tonik", "c", undefined, { href: "https://tonik.com" })],
       [],
+      [s("Co-founder of ", "w"), s("Duuump", "c", undefined, { href: "https://duuump.xyz" })],
       [s("Co-founder at", "w")],
-      [s("SLINA", "c", undefined, { href: "https://www.instagram.com/slinaslinaslina" })],
       [s("Dziwne Wody", "c", undefined, { href: "https://www.dziwnewody.xyz" })],
       [],
     ];
