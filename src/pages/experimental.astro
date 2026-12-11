@@ -7,6 +7,7 @@
 // Debug: ?speed=0.3 (slow-mo), ?speed=3 (fast). Click / any key skips.
 import "../styles/global.css";
 import { getCollection } from "astro:content";
+import { PROFILE_URL } from "../lib/nowPlaying";
 
 const junk = await getCollection("junk");
 const J = (slug: string) => {
@@ -461,6 +462,12 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
 
       <!-- Footer -->
       <footer class="g-foot">
+        <!-- Shop radio: live "now playing" (src/lib/nowPlaying.ts). Hidden until a track loads. -->
+        <a class="g-radio" id="g-radio" href={PROFILE_URL} target="_blank" rel="noopener" hidden>
+          <span class="g-radio-tag"><i class="g-radio-dot"></i><span id="g-radio-state">On air</span></span>
+          <span class="g-radio-track"><b id="g-radio-name"></b><span id="g-radio-artist"></span></span>
+          <span class="g-radio-meta"><span>Shop radio</span><span id="g-radio-when"></span></span>
+        </a>
         <div class="g-foot-grid">
           <div>
             <p>Tybura Garage LLC</p>
@@ -484,6 +491,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
     </div>
 
     <script>
+      import { watchNowPlaying } from "../lib/nowPlaying";
       const params = new URLSearchParams(location.search);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let rate = Math.max(0.05, Number(params.get("speed")) || 1);
@@ -664,6 +672,26 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       setInterval(clocks, 10000);
       const mini = document.getElementById("xp-mini")!;
       addEventListener("scroll", () => mini.classList.toggle("is-on", body.classList.contains("xp-done") && scrollY > innerHeight * 0.55), { passive: true });
+
+      // shop radio (now playing)
+      const radio = document.getElementById("g-radio")!;
+      const ago = (uts?: number) => {
+        if (!uts) return "";
+        const m = Math.round((Date.now() / 1000 - uts) / 60);
+        return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
+      };
+      watchNowPlaying(
+        (t) => {
+          radio.hidden = !t;
+          if (!t) return;
+          radio.classList.toggle("is-live", t.now);
+          document.getElementById("g-radio-state")!.textContent = t.now ? "On air" : "Last spin";
+          document.getElementById("g-radio-name")!.textContent = t.name;
+          document.getElementById("g-radio-artist")!.textContent = t.artist;
+          document.getElementById("g-radio-when")!.textContent = t.now ? "▶ Playing now" : ago(t.uts);
+        },
+        () => (radio.hidden = true),
+      );
 
       run();
       document.getElementById("xp-replay")!.addEventListener("click", () => location.reload());
@@ -951,6 +979,23 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .g-foot-grid { border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
       .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
       .g-foot-logo { display: block; width: 100%; height: auto; }
+      .xp-site .g-radio[hidden] { display: none; }
+      .xp-site .g-radio { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: end; margin: 24px calc(var(--pad) * -1) 24px; padding: 10px var(--pad) 12px; background: var(--ink); color: var(--y); }
+      .xp-site .g-radio:hover { color: var(--ink); background: var(--y); outline: 1px solid var(--ink); outline-offset: -1px; }
+      .g-radio-tag { align-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; line-height: 13px; text-transform: uppercase; letter-spacing: 0; }
+      .g-radio-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor; }
+      .g-radio.is-live .g-radio-dot { background: currentColor; animation: g-blink 1.1s steps(1) infinite; }
+      @keyframes g-blink { 50% { opacity: 0; } }
+      .g-radio-track { grid-column: 2 / 5; display: flex; flex-direction: column; min-width: 0; font-size: clamp(22px, 2.35vw, 40px); line-height: 1.04; letter-spacing: -0.045em; }
+      .g-radio-track > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .g-radio-track b { font-weight: 600; }
+      .g-radio-track span { opacity: .6; }
+      .g-radio-meta { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; line-height: 13px; text-transform: uppercase; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+      @media (prefers-reduced-motion: reduce) { .g-radio.is-live .g-radio-dot { animation: none; } }
+      @media (max-width: 640px) {
+        .xp-site .g-radio { grid-template-columns: 1fr auto; row-gap: 10px; }
+        .g-radio-track { grid-column: 1 / -1; grid-row: 2; }
+      }
 
       @media (max-width: 1024px) {
         .g-intro, .g-head, .g-foot-grid, .g-bio-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }

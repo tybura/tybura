@@ -51,6 +51,8 @@ const junkCount = (await getCollection("junk")).length;
 </nav>
 
 <script>
+  import { watchNowPlaying } from "../lib/nowPlaying";
+
   // Clock
   function updateTime() {
     const el = document.getElementById("nav-time");
@@ -68,48 +70,21 @@ const junkCount = (await getCollection("junk")).length;
   updateTime();
   setInterval(updateTime, 1000);
 
-  // Last.fm
-  const API_URL =
-    "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=tybura&api_key=2b8dffb034a59af8058573c8e0d5b2d0&format=json&limit=1";
-
-  let lastTrackId: string | null = null;
-
-  async function fetchTrack() {
-    try {
-      const res = await fetch(API_URL);
-      if (!res.ok) return;
-      const data = await res.json();
-      const tracks = data.recenttracks?.track;
-      if (!tracks || tracks.length === 0) return;
-
-      const track = Array.isArray(tracks) ? tracks[0] : tracks;
-      const artist = track.artist?.["#text"] || track.artist || "";
-      const name = track.name || "";
-      const trackId = `${artist} - ${name}`;
-
-      if (trackId === lastTrackId) return;
-      lastTrackId = trackId;
-
-      const isNowPlaying =
-        track["@attr"] && track["@attr"].nowplaying === "true";
-
+  // Now playing (Last.fm or ListenBrainz, see src/lib/nowPlaying.ts)
+  const widget = document.getElementById("recently-played");
+  const hide = (h: boolean) => widget?.style.setProperty("visibility", h ? "hidden" : "visible");
+  watchNowPlaying(
+    (track) => {
+      // Empty history: hide instead of showing "Loading..." forever
+      hide(!track);
+      if (!track) return;
       const labelEl = document.querySelector(".recently-played-label");
       const trackEl = document.getElementById("recently-played-track");
-      if (labelEl) {
-        labelEl.textContent = isNowPlaying
-          ? "Now playing:"
-          : "Recently played:";
-      }
-      if (trackEl) {
-        trackEl.textContent = `${name} - ${artist}`;
-      }
-    } catch {
-      // silent fail
-    }
-  }
-
-  fetchTrack();
-  setInterval(fetchTrack, 5000);
+      if (labelEl) labelEl.textContent = track.now ? "Now playing:" : "Recently played:";
+      if (trackEl) trackEl.textContent = `${track.name} - ${track.artist}`;
+    },
+    () => hide(true), // source down for good
+  );
 
   // Contact submenu toggle
   const navMain = document.getElementById("nav-main");

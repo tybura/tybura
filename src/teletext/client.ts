@@ -14,9 +14,8 @@ import {
   type PhotoSource,
   type Track,
 } from "./pages";
+import { fetchRecent, Unavailable } from "../lib/nowPlaying";
 
-const LASTFM =
-  "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=tybura&api_key=2b8dffb034a59af8058573c8e0d5b2d0&format=json&limit=10";
 
 const store = {
   get(k: string) {
@@ -264,20 +263,10 @@ export function boot() {
 
   async function fetchMusic() {
     try {
-      const res = await fetch(LASTFM);
-      if (!res.ok) throw new Error(String(res.status));
-      const json = await res.json();
-      const list = json.recenttracks?.track ?? [];
-      const tracks: Track[] = (Array.isArray(list) ? list : [list]).map((t: any) => ({
-        name: t.name ?? "",
-        artist: t.artist?.["#text"] ?? t.artist ?? "",
-        album: t.album?.["#text"] ?? "",
-        now: t["@attr"]?.nowplaying === "true",
-        uts: t.date?.uts ? +t.date.uts : undefined,
-      }));
+      const tracks: Track[] = await fetchRecent(10);
       ctx.music = { state: "ok", tracks };
-    } catch {
-      if (!ctx.music.tracks.length) ctx.music = { state: "error", tracks: [] };
+    } catch (e) {
+      if (e instanceof Unavailable || !ctx.music.tracks.length) ctx.music = { state: "error", tracks: [] };
     }
     if (page.num === 500) refresh();
   }
