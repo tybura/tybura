@@ -6,7 +6,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // /junk/print and /teletext are noindex, keep them out of the sitemap
-      filter: (page) => !page.includes("/junk/print") && !page.includes("/teletext"),
+      filter: (page) => !page.includes("/junk/print") && !page.includes("/teletext") && !page.includes("/experimental"),
     }),
   ],
 });

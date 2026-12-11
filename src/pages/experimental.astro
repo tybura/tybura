@@ -1,0 +1,987 @@
+---
+// EXPERIMENTAL: magazine-flip preloader prototype, served at /experimental.
+// Fully isolated: nothing here is used by the production pages.
+// Flow: a vintage US magazine is tossed on the table, flips fast page by page,
+// stops on a spread with a grungy Tybura Garage half-page ad (same aspect as the
+// viewport) and zooms into it. The ad IS the homepage hero, so the handoff is 1:1.
+// Debug: ?speed=0.3 (slow-mo), ?speed=3 (fast). Click / any key skips.
+import "../styles/global.css";
+import { getCollection } from "astro:content";
+
+const junk = await getCollection("junk");
+const J = (slug: string) => {
+  const j = junk.find((x) => x.data.image.includes(slug));
+  return j ? { src: j.data.thumb, full: j.data.image, thumb: j.data.thumb, title: j.data.title || "Untitled", w: j.data.width, h: j.data.height } : { src: "", thumb: "", title: "", w: 1, h: 1 };
+};
+
+const MAG = "AMERICAN ROADSIDE";
+const ISSUE = "December 1987 · Vol. XLI No. 12";
+
+const LOREM = [
+  "There is a particular smell to a small-town garage at six in the morning: cold coffee, gear oil, and the faint sweetness of the radiator fluid nobody ever quite mopped up. The men who work here do not call themselves craftsmen, but watch one of them listen to an idling engine and you will understand the word better than any dictionary could teach you.",
+  "Out past the county line the signs get bigger and the promises get bolder. Free estimates. Foreign and domestic. All makes, all models. Nobody asks whether the promises are kept; the parking lot answers that question every morning before the bay doors go up.",
+  "The paint was mixed by hand, the letters drawn freehand with a mahl stick and a steady wrist. Forty years later the yellow has gone chalky and the black has worn down to the primer, and still the sign does its job better than anything printed this year.",
+  "He keeps a ledger in pencil, a calendar from a tire company that went under in 1979, and a coffee can full of bolts that fit nothing in particular. Ask him why and he will tell you the same thing every time: you never know what is going to roll in tomorrow.",
+  "Customers drive two counties over for the work. They wait on a vinyl bench under a clock that runs four minutes fast, reading magazines exactly like this one, and when the keys come back the car runs better than the day it left Detroit.",
+  "It is not nostalgia, exactly. It is the stubborn belief that a thing worth making is worth making to last, and that a man with the right tools and a free afternoon can fix almost anything that has ever been built.",
+];
+const text = (n: number, start = 0) =>
+  Array.from({ length: n }, (_, i) => `<p>${LOREM[(start + i) % LOREM.length]}</p>`).join("");
+
+let pageNo = 112;
+const folio = (side: "l" | "r") => {
+  const n = pageNo++;
+  return side === "l"
+    ? `<div class="folio"><span>${n}</span><span>${MAG}</span><span>${ISSUE}</span></div>`
+    : `<div class="folio"><span>${ISSUE}</span><span>${MAG}</span><span>${n}</span></div>`;
+};
+const ht = (src: string, cls = "") =>
+  `<div class="ht ${cls}"><img src="${src}" alt="" loading="eager" decoding="async"></div>`;
+
+type Tpl = (side: "l" | "r") => string;
+
+const feature = (img: string, kicker: string, title: string, deck: string, t = 0): Tpl => (side) => `
+  <div class="pg pg-feature">
+    <div class="kicker">${kicker}</div>
+    <h2 class="h-serif">${title}</h2>
+    <p class="deck">${deck}</p>
+    ${ht(img, "feature-img")}
+    <div class="cols3 body dropcap">${text(4, t)}</div>
+    ${folio(side)}
+  </div>`;
+
+const brochure = (img: string, bg: string, pre: string, model: string, specs: string[][]): Tpl => (side) => `
+  <div class="pg pg-brochure" style="--bg:${bg}">
+    <div class="br-pre">${pre}</div>
+    <h2 class="br-model">${model}</h2>
+    <div class="duo"><img src="${img}" alt=""></div>
+    <div class="br-specs">${specs.map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join("")}</div>
+    <div class="br-foot">See your dealer today · Built tough since 1941</div>
+    ${folio(side)}
+  </div>`;
+
+const productAd = (img: string, bg: string, ink: string, slogan: string, brand: string, sub: string): Tpl => (side) => `
+  <div class="pg pg-product" style="--bg:${bg};--ink:${ink}">
+    <h2 class="pa-slogan">${slogan}</h2>
+    ${ht(img, "pa-img")}
+    <div class="pa-brand">${brand}</div>
+    <div class="pa-sub">${sub}</div>
+    <div class="coupon"><b>SAVE 25¢</b><span>on your next purchase · Mail-in offer · Limit one per family</span></div>
+    ${folio(side)}
+  </div>`;
+
+const classifieds = (items: { src: string; title: string }[], title = "Marketplace"): Tpl => (side) => `
+  <div class="pg pg-class">
+    <div class="cl-head"><span>${title}</span><span>Buy · Sell · Swap</span></div>
+    <div class="cl-grid">${items
+      .map(
+        (it, i) => `<div class="cl-item">${ht(it.src, "cl-img")}<b>${(it.title || "Collector's item").toUpperCase()}</b><p>${LOREM[i % LOREM.length].slice(0, 120)}…</p><em>$${(i * 7 + 3).toFixed(2)} ppd.</em></div>`
+      )
+      .join("")}</div>
+    ${folio(side)}
+  </div>`;
+
+const plate = (img: string, caption: string, n: string): Tpl => (side) => `
+  <div class="pg pg-plate">
+    ${ht(img, "plate-img")}
+    <div class="plate-cap"><b>PLATE ${n}.</b> ${caption}</div>
+    ${folio(side)}
+  </div>`;
+
+const stickerPage = (img: string, title: string, sub: string, bg = "#ece3cc"): Tpl => (side) => `
+  <div class="pg pg-sticker" style="--bg:${bg}">
+    <div class="kicker">Collector's corner</div>
+    <h2 class="h-serif">${title}</h2>
+    <div class="st-wrap"><img src="${img}" alt=""></div>
+    <p class="deck">${sub}</p>
+    ${folio(side)}
+  </div>`;
+
+const contents: Tpl = (side) => `
+  <div class="pg pg-contents">
+    <h2 class="ct-title">Contents</h2>
+    <ol class="ct-list">
+      ${[
+        ["The last sign painters of Chinatown", 113],
+        ["The all-new Cherokee, driven", 115],
+        ["Map of Fresno, 1942", 117],
+        ["Bumper stickers of the Midwest", 118],
+        ["Coast to coast on a tank of hope", 120],
+        ["Spoke & wire: a wheel story", 121],
+        ["Fire protection in the modern home", 125],
+        ["Who fixes the fixers?", 134],
+        ["Service directory", 135],
+      ]
+        .map(([a, b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`)
+        .join("")}
+    </ol>
+    <div class="ct-note">${text(2, 3)}</div>
+    ${folio(side)}
+  </div>`;
+
+// Leaves: [front (right page), back (left page)]. Last leaf's back = final left page.
+const leafTpls: [Tpl, Tpl][] = [
+  [
+    feature(J("jtih").src, "Americana", "The Last Sign Painters of Chinatown", "Hand-lettered, sun-bleached and still standing: a love letter to the storefront.", 0),
+    productAd(J("k3pv").src, "#e8571c", "#1b1410", "Gets out grease a mechanic can't.", "TIDE", "America's favorite detergent. Now with more cleaning power."),
+  ],
+  [
+    brochure(J("5tfa").src, "#7d1d17", "The all-new", "Cherokee", [["4.0", "Liter Power-Tech Six"], ["4×4", "Command-Trac"], ["177", "Horsepower"], ["$12,995", "Starting MSRP"]]),
+    classifieds([J("6l87"), J("jtru"), J("xey9"), J("rikg"), J("eqii"), J("62zt")].map((x) => ({ src: x.thumb, title: x.title }))),
+  ],
+  [
+    plate(J("47rp").src, "Map of Fresno and vicinity, printed 1942 by the California State Automobile Association.", "IV"),
+    stickerPage("/experimental/tg-flames.jpg", "Bumper Stickers of the Midwest", "Spotted on a '91 Cherokee outside Poznań. The owner would not sell it at any price."),
+  ],
+  [
+    productAd(J("yz6o").src, "#f1ece0", "#141210", "Built for the quarter mile.", "HOOKER HEADERS", "Competition series. Stainless. Street legal in 49 states."),
+    feature(J("73tv").src, "Travel", "Coast to Coast on a Tank of Hope", "Eleven states, one carburetor and a radio that only gets gospel.", 2),
+  ],
+  [
+    brochure(J("ogs5").src, "#1f5c5a", "Spoke & wire", "SWS Wheels", [["15\"", "Chrome steel"], ["72", "Spokes"], ["4", "Finishes"], ["$89", "Per wheel"]]),
+    productAd(J("vx0q").src, "#d9a521", "#1a1208", "Leather that lasts a lifetime.", "FIEBING'S", "Saddle soap since 1895. Cleans, softens, preserves."),
+  ],
+  [
+    stickerPage("/experimental/et-fixit.jpg", "He'll Fix It.", "The unofficial mascot of every small-town garage from here to Gdańsk.", "#f1ece0"),
+    classifieds([J("rzyw"), J("gdji"), J("ii1x"), J("em5g"), J("wstq"), J("khml")].map((x) => ({ src: x.thumb, title: x.title })), "Swap Meet"),
+  ],
+  [
+    feature(J("mxzl").src, "Home & Safety", "Fire Protection in the Modern Home", "What every family should know before the winter season.", 4),
+    plate(J("l6q6").src, "Roof access sign, San Francisco. Enamel on steel, maker unknown.", "VII"),
+  ],
+  [
+    productAd(J("rzyw").src, "#22201c", "#efe6cf", "Drop it. Drown it. Drive over it.", "PELICAN", "Protector cases. Guaranteed forever."),
+    plate(J("ii1x").src, "Fire hydrant, Mission District. Last painted, by best estimate, in 1964.", "IX"),
+  ],
+  [
+    stickerPage("/experimental/et-onway.jpg", "On the Way to E.T. Garage", "Reader submission. Found on the tailgate of an XJ somewhere off Route 66.", "#e7ddc4"),
+    feature(J("25xx").src, "Workshop", "Tools That Outlive Us", "The staple gun your grandfather bought will be working long after you're gone.", 1),
+  ],
+  [
+    classifieds([J("62zt"), J("zhd0"), J("e35i"), J("xo8k"), J("y9wk"), J("llrm")].map((x) => ({ src: x.thumb, title: x.title })), "Trading Post"),
+    brochure(J("svvy").src, "#2b3a63", "Fly the friendly skies", "Coast Air", [["747", "Jumbo jet"], ["12", "Daily departures"], ["1st", "Class lounge"], ["$199", "One way"]]),
+  ],
+  [
+    productAd(J("k3pv").src, "#f2c21b", "#1b1410", "Tough on stains. Easy on you.", "TIDE", "Ask your grocer about the new family size."),
+    feature(J("5tfa").src, "Garage culture", "Who Fixes the Fixers?", "A visit to the last honest body shop on the East Side.", 3),
+  ],
+];
+
+const N = leafTpls.length;
+
+// Hero data
+import { existsSync } from "node:fs";
+type Proj = { name: string; type: string; location: string; year: string; status: string; url?: string; isNew?: boolean };
+// Experimental-only additions (production content collection untouched)
+const extraProjects: Proj[] = [
+  { name: "Nåie Lab", type: "Cosmetics Brand", location: "Poland", year: "2026", status: "WIP", isNew: true },
+  { name: "Nava Holdings", type: "PropTech Holding", location: "Poland", year: "2026", status: "LIVE", url: "https://nava.holdings/", isNew: true },
+];
+const allProjects: Proj[] = [...extraProjects, ...((await getCollection("projects"))[0]?.data.projects ?? [])];
+const backers = [
+  { file: "a16z", name: "Andreessen Horowitz", short: "a16z", m: "9% 17%" },
+  { file: "sequoia", name: "Sequoia Capital", short: "Sequoia", m: "14% 16%" },
+  { file: "ycombinator", name: "Y Combinator", short: "YC", m: "15% 14%" },
+  { file: "hf0", name: "hf0", short: "hf0", m: "22% 16%" },
+].filter((b) => existsSync(`public/experimental/logos/${b.file}.svg`));
+const wip = allProjects.filter((p) => p.status === "WIP").slice(0, 3);
+const garageNow = (wip.length ? wip : allProjects.slice(0, 3)).map((p) => ({ name: p.name, type: p.type, year: p.year }));
+const delivered = allProjects.filter((p) => p.status === "LIVE").length;
+const socialLinks = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/tybura/" },
+  { name: "Instagram", url: "https://www.instagram.com/tybura_com" },
+  { name: "TikTok", url: "https://www.tiktok.com/@tybura.com" },
+  { name: "X", url: "https://x.com/tybura" },
+  { name: "Are.na", url: "https://www.are.na/emil-tybura/channels" },
+  { name: "Newsletter", url: "/newsletter" },
+  { name: "Last.fm", url: "https://www.last.fm/user/tybura" },
+];
+const roles = ["Art Director", "Creative Director", "Web Designer", "Brand Designer", "Design Engineer", "Lecturer", "Advisor"];
+const story = [
+  `Born in 1997, central Poland, Europe. I wasn't the most extroverted kid on the block. Chronically online, wasting my days in Los Santos, grinding MMORPGs.`,
+  `Due to my automotive bloodline - I grew up hanging around auto shops with my old man, that's where I fell in love with cars. Especially American ones.`,
+  `Somehow, against all odds, I stumbled into graphic design and ended up as a Bachelor of Arts. That got me into <a href="https://uniforma.pl">Uniforma Studio</a>. A place that taught me the craft of digital design for real. From there, I pivoted multiple times – UI design, product design, web design, no-code builds, AI-development.`,
+  `Eventually, I landed at <a href="https://tonik.com">tonik.com</a>. Started as a Webflow developer, bounced between design and code, two years later I became Head of Web Design. In almost two years I scaled the web design team from 3 to 16 talented designers and spent countless hours scoping, selling, building, designing, deploying, and strategically optimizing the whole company.`,
+  `99% of my work is done for US startups – the founders backed by YCombinator, a16z, Sequoia, hf0 - the most demanding, challenging, rewarding, high velocity environment I've ever experienced.`,
+  `On the other hand, besides my commercial career - I'm really into experimental, small, weird projects, often inspired by web2.0, webrings, text based/terminal-like designs, grungy textures and messy layouts. Beauty isn't clean but crooked and fucked up.`,
+  `Off the clock, I collect old stuff – military and automotive memorabilia, stickers, maps, documents, lighters, old devices, books, flyers, vinyl records and all kinds of obscure junk. I'm into old American cars and wrenching on them, Harley Davidsons, firearms and shooting (at the range, relax), workwear, documentaries and community radios like NTS.`,
+  `btw I wrote the whole text on my own, reject slopping embrace brainmaxxing`,
+];
+// keep short words (I'm, a, at, in, to, &, –…) glued to the next word so they never dangle at line ends
+const tie = (html: string) =>
+  html.split(/(<[^>]+>)/).map((part) => (part.startsWith("<") ? part : part.replace(/(^|[\s(])([^\s<>]{1,3}) (?=\S)/g, "$1$2\u00a0").replace(/(^|[\s(])([^\s<>]{1,3}) (?=\S)/g, "$1$2\u00a0"))).join("");
+const storyTied = story.map(tie);
+const photos = [
+  { src: "/images/photo-torun-40f21b.png", date: "September 06, 2025 / Torun, Poland", caption: "The night I got wasted af." },
+  { src: "/images/photo-joshua-tree-4d7d48.png", date: "August 23, 2025 / Joshua Tree National Park, CA", caption: "The day I got engaged." },
+];
+const junkLatest = [...junk]
+  .sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime())
+  .slice(0, 10)
+  .map((j) => ({ thumb: j.data.thumb, title: j.data.title || j.data.category || "Untitled" }));
+const years = allProjects.map((p) => Number(p.year)).filter(Boolean);
+const yearSpan = years.length ? `${Math.min(...years)}—${Math.max(...years)}` : "";
+const lastUpdate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const pad2 = (n: number) => String(n).padStart(2, "0");
+
+const TG_LOGO = `<g fill="currentColor"><rect x="0" y="0" width="485" height="51"/><circle cx="56" cy="120" r="56"/><rect x="126" y="45" width="233" height="131"/><circle cx="429" cy="120" r="56"/><rect x="497" y="0" width="485" height="51"/><rect x="497" y="0" width="120" height="176"/><rect x="497" y="122" width="485" height="54"/><rect x="863" y="64" width="119" height="112"/><rect x="497" y="45" width="120" height="85"/></g><text x="740" y="100" text-anchor="middle" class="tg-label">Tybura Garage</text>`;
+const NAV = [
+  { label: "Work", href: "#work" },
+  { label: "About", href: "#about" },
+  { label: "Junkyard", href: "#junkyard" },
+  { label: "Contact", href: "mailto:emil@tybura.com" },
+];
+const baseLeft = contents("l");
+// Render leaves (front = right page, back = left page), numbering pages in reading order.
+const leaves = leafTpls.map(([f, b]) => ({ front: f("r"), back: b("l") }));
+const finalRightNo = pageNo;
+
+// Starburst polygon
+const star = Array.from({ length: 36 }, (_, i) => {
+  const a = (i / 36) * Math.PI * 2;
+  const r = i % 2 ? 38 : 50;
+  return `${(50 + r * Math.cos(a)).toFixed(2)}% ${(50 + r * Math.sin(a)).toFixed(2)}%`;
+}).join(",");
+
+const svgNoise = (freq: number, oct: number, seed: number, matrix: string, size = 320) =>
+  `url("data:image/svg+xml;utf8,${encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' width='${size}' height='${size}'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='${freq}' numOctaves='${oct}' seed='${seed}' stitchTiles='stitch'/><feColorMatrix values='${matrix}'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>`
+  )}")`;
+// paper grain: dark speckle with low alpha
+const grain = svgNoise(0.85, 3, 3, "0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.05  0 0 0 -1.6 1.05");
+// ink wear masks: alpha mostly 1 with holes
+const wearFine = svgNoise(0.9, 2, 7, "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 16 -4.6");
+const wearBlotch = svgNoise(0.05, 3, 11, "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -5.2", 900);
+// dirt / stains
+const dirt = svgNoise(0.01, 4, 21, "0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.05  0 0 0 -1.6 0.82", 900);
+const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1.2 0 0 0 0.62", 600);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="/experimental/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/experimental/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/experimental/favicon-180.png" />
+    <meta name="theme-color" content="#f4e94f" />
+    <title>tybura® · experimental · magazine preloader</title>
+    <!-- Self-hosted (Fontsource, OFL): Anton, Alfa Slab One, Old Standard TT, Playfair Display -->
+    <link rel="stylesheet" href="/experimental/fonts/fonts.css" />
+    <link rel="preload" href="/experimental/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" as="image" href="/experimental/xj-pixel-y.png" />
+    <script is:inline>
+      if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+      document.documentElement.classList.add("xp-js");
+    </script>
+  </head>
+  <body class="xp-loading" style={`--grain:${grain};--wearFine:${wearFine};--wearBlotch:${wearBlotch};--dirt:${dirt};--fibers:${fibers};--star:polygon(${star})`}>
+    <!-- ===================== PRELOADER STAGE ===================== -->
+    <div class="xp-stage" id="xp-stage" aria-hidden="true">
+      <div class="xp-scene" id="xp-scene">
+        <div class="xp-book" id="xp-book">
+          <div class="xp-shadow"></div>
+          <div class="xp-page xp-base-left paper is-left" id="xp-base-left" set:html={baseLeft} />
+          <div class="xp-page xp-base-right paper is-right">
+            <div class="pg pg-directory">
+              <div class="cl-head"><span>Service Directory</span><span>Auto · Body · Paint</span></div>
+              <div class="dir-text cols3 body">
+                <p><b>ACE TRANSMISSION.</b> Rebuilds while you wait. 30 yrs exp. Ask for Sal.</p>
+                <p><b>BUD'S TIRE & LUBE.</b> Retreads, alignments, free coffee. Open Sat.</p>
+                <p><b>KOWALSKI BROS. RADIATOR.</b> Hot rods & classics our specialty.</p>
+                <p><b>MIDWAY GLASS.</b> Windshields installed same day. Insurance welcome.</p>
+                <p><b>DEL'S UPHOLSTERY.</b> Tuck & roll, vinyl, headliners. Since 1958.</p>
+                <p><b>NORTH STAR TOWING.</b> 24 hr service. No job too small.</p>
+              </div>
+              <div class="xp-adslot" id="xp-adslot">
+                <!-- THE AD (also the homepage hero) -->
+                <section class="xp-ad" id="xp-ad">
+                  <svg class="h-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+                  <div class="h-name">
+                    <h1>Emil Tybura</h1>
+                    <p>Manual &amp; digital services</p>
+                  </div>
+                  <div class="h-strip">
+                    <span>Tybura Garage LLC fixes brands, websites &amp; startups. Art direction, design engineering &amp; creative direction for founders who move fast.</span>
+                    <span>Poznań, PL&nbsp;·&nbsp;<b class="xp-clock">--:--</b></span>
+                  </div>
+                  <nav class="h-nav">
+                    <span class="h-nav-meta">Est. 1997</span>
+                    {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
+                  </nav>
+                  <div class="h-panel">
+                    <img class="h-xj" src="/experimental/xj-pixel-y.png" alt="Jeep Cherokee XJ" />
+                    <div class="h-card">
+                      <div class="h-card-title">In the garage now</div>
+                      <ul>{garageNow.map((p) => <li><span>{p.name}</span><span>{p.type}</span><span>{p.year}</span></li>)}</ul>
+                      <div class="h-card-foot">▶ {delivered} projects delivered &amp; still running</div>
+                    </div>
+                    <div class="h-big">▶ We fix brands, websites<br />&amp; startups. Free estimates.</div>
+                    <a class="h-cta" href="mailto:emil@tybura.com">Book a slot →</a>
+                  </div>
+                  <div class="ad-print" id="xp-ad-print"></div>
+                </section>
+              </div>
+              <div class="folio"><span>{ISSUE}</span><span>{MAG}</span><span>{finalRightNo}</span></div>
+            </div>
+          </div>
+          {
+            leaves.map((l, i) => (
+              <div class="xp-leaf" data-i={i} style={`--z:${(N - i) * 0.25}px`}>
+                <div class="xp-face front paper is-right" set:html={l.front} />
+                <div class="xp-face back paper is-left" set:html={l.back} />
+                <div class="xp-shade front-shade" />
+                <div class="xp-shade back-shade" />
+              </div>
+            ))
+          }
+        </div>
+      </div>
+      <div class="xp-vignette" id="xp-vignette"></div>
+      <div class="xp-hint">click to skip</div>
+    </div>
+
+    <!-- ===================== HOMEPAGE ===================== -->
+    <div class="xp-site" id="xp-site">
+      <header class="xp-mini" id="xp-mini">
+        <a href="#" class="xp-mini-logo" aria-label="Tybura Garage"><svg viewBox="0 0 982 176" set:html={TG_LOGO} /></a>
+        <div class="xp-mini-right">
+          <div class="xp-mini-strip"><span>Tybura Garage LLC fixes brands, websites &amp; startups.</span><span>Poznań, PL · <b class="xp-clock">--:--</b></span></div>
+          <nav class="xp-mini-nav">{NAV.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
+        </div>
+      </header>
+      <div class="xp-hero" id="xp-hero"></div>
+      <main class="g-main">
+        <!-- 01 Intro -->
+        <section class="g-intro" id="about">
+          <div class="g-idx">01 / Intro</div>
+          <p class="g-intro-text">
+            29, a fullstack design engineer &amp; team leader, on the verge of tech and design, mentor, advisor, creative director, perfume store owner,
+            collector, former night club owner (farewell ŚLINA). 99% of my work is done for US startups – the founders backed by YCombinator, a16z,
+            Sequoia, hf0.
+          </p>
+        </section>
+
+        <!-- 02 Backed by -->
+        {backers.length > 0 && (
+          <section class="g-backers">
+            <div class="g-head"><div class="g-idx">02 / Clients</div><h2>Trusted by founders backed by</h2></div>
+            <div class="g-logos" style={`--n:${backers.length + 1}`}>
+              {backers.map((b, i) => (
+                <div class="g-logo-cell">
+                  <div class="g-logo-meta"><span>{pad2(i + 1)}</span><span>{b.name}</span></div>
+                  <div class="g-logo-mark" role="img" aria-label={b.name} style={`--logo:url(/experimental/logos/${b.file}.svg);margin:${b.m}`} />
+                  <div class="g-logo-meta"><span>Portfolio founders</span><span>→</span></div>
+                </div>
+              ))}
+              <a class="g-logo-cell g-logo-more" href="#work">
+                <div class="g-logo-meta"><span>{pad2(backers.length + 1)}</span><span>Service log</span></div>
+                <div class="g-logo-more-text">▶ + 100 brands, websites &amp; startups</div>
+                <div class="g-logo-meta"><span>See all work</span><span>↓</span></div>
+              </a>
+            </div>
+          </section>
+        )}
+
+        <!-- 03 Work -->
+        <section class="g-block" id="work">
+          <div class="g-band">
+            <div class="g-band-card">
+              <span>Service log</span>
+              <span>▶ {yearSpan}</span>
+            </div>
+            <h2 class="g-band-title">▶ Cooperated with<br />100+ brands, websites &amp; startups</h2>
+          </div>
+          <div class="g-table">
+            <div class="g-row g-row-head"><span>Name</span><span>Type</span><span>Location</span><span>Year</span><span>Status</span></div>
+            {
+              allProjects.map((p, i) =>
+                p.url ? (
+                  <a class="g-row" href={p.url} target="_blank" rel="noopener">
+                    <span><i>{pad2(i + 1)}</i>{p.name}{p.isNew && <b class="g-new">New</b>}</span><span>{p.type}</span><span>{p.location}</span><span>{p.year}</span><span class="g-status">{p.status} ↗</span>
+                  </a>
+                ) : (
+                  <div class={`g-row ${p.status === "WIP" ? "is-wip" : ""}`}>
+                    <span><i>{pad2(i + 1)}</i>{p.name}</span><span>{p.type}</span><span>{p.location}</span><span>{p.year}</span><span class="g-status">{p.status === "WIP" ? "▶ In the garage" : p.status}</span>
+                  </div>
+                )
+              )
+            }
+          </div>
+        </section>
+
+        <!-- 03 Mechanic -->
+        <section class="g-bio">
+          <div class="g-head"><div class="g-idx">04 / The mechanic</div><h2>Emil Tybura</h2></div>
+          <div class="g-bio-grid">
+            <div class="g-bio-col">
+              <div class="g-label">Roles</div>
+              <ul class="g-list">{roles.map((r) => <li>{r}</li>)}</ul>
+            </div>
+            <div class="g-bio-col">
+              <div class="g-label">Graphic Designer, Age: 29</div>
+              <ul class="g-list">{socialLinks.map((l) => <li><a href={l.url}>{l.name} ↗</a></li>)}</ul>
+            </div>
+            <div class="g-bio-story">
+              {storyTied.map((t) => <p set:html={t} />)}
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 Photos -->
+        <section class="g-photos">
+          {
+            photos.map((ph) => (
+              <figure class="g-photo">
+                <div class="g-photo-frame"><img src={ph.src} alt={ph.caption} loading="lazy" /></div>
+                <figcaption><span>{ph.date}</span><span>{ph.caption}</span></figcaption>
+              </figure>
+            ))
+          }
+        </section>
+
+        <!-- 05 Junkyard -->
+        <section class="g-block" id="junkyard">
+          <div class="g-band g-band-junk">
+            <div class="g-band-card">
+              <span>Junkyard</span>
+              <span>▶ {junk.length} pieces catalogued</span>
+            </div>
+            <div class="g-junk">
+              {junkLatest.map((j) => <a class="g-junk-item" href="/junk"><img src={j.thumb} alt={j.title} loading="lazy" /><span>{j.title}</span></a>)}
+            </div>
+            <a class="g-band-title g-band-link" href="/junk">▶ Military &amp; automotive memorabilia,<br />stickers, maps &amp; obscure junk →</a>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="g-foot">
+        <div class="g-foot-grid">
+          <div>
+            <p>Tybura Garage LLC</p>
+            <p>Manual &amp; digital services</p>
+            <p>Poznań, PL</p>
+          </div>
+          <div>
+            <p>Open for new collaborations.</p>
+            <p><a href="mailto:emil@tybura.com">emil@tybura.com</a></p>
+          </div>
+          <div>{NAV.map((n) => <p><a href={n.href}>{n.label}</a></p>)}</div>
+          <div>{socialLinks.slice(0, 5).map((l) => <p><a href={l.url}>{l.name}</a></p>)}</div>
+          <div>
+            <p>Last update: {lastUpdate}</p>
+            <p>Type set: Overused Grotesk, RandomMaerks</p>
+          </div>
+        </div>
+        <svg class="g-foot-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+      </footer>
+      <button class="xp-replay" id="xp-replay" type="button">↻ Replay preloader</button>
+    </div>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let rate = Math.max(0.05, Number(params.get("speed")) || 1);
+      if (reduce) rate = 40;
+
+      const root = document.documentElement;
+      const body = document.body;
+      const stage = document.getElementById("xp-stage")!;
+      const scene = document.getElementById("xp-scene")!;
+      const book = document.getElementById("xp-book")!;
+      const slot = document.getElementById("xp-adslot")!;
+      const ad = document.getElementById("xp-ad")!;
+      const adPrint = document.getElementById("xp-ad-print")!;
+      const hero = document.getElementById("xp-hero")!;
+      const vignette = document.getElementById("xp-vignette")!;
+      const baseLeft = document.getElementById("xp-base-left")!;
+      const leaves = Array.from(document.querySelectorAll<HTMLElement>(".xp-leaf"));
+      const live: Animation[] = [];
+      if (params.get("bg") === "yellow") root.classList.add("bg-yellow");
+
+      // The ad is laid out at full viewport size and scaled down into its slot,
+      // so zooming in ends at exactly scale(1) and the handoff is pixel-perfect.
+      const fit = () => {
+        root.style.setProperty("--vr", String(innerWidth / innerHeight));
+        root.style.setProperty("--k", String(slot.clientWidth / innerWidth));
+      };
+      fit();
+      addEventListener("resize", fit);
+
+      const anim = (el: Element, kf: Keyframe[], opts: KeyframeAnimationOptions) => {
+        const a = el.animate(kf, { fill: "forwards", ...opts });
+        a.playbackRate = rate;
+        live.push(a);
+        return a;
+      };
+      const wait = (ms: number) => anim(stage, [{}, {}], { duration: ms }).finished;
+
+      const skip = () => {
+        if (rate >= 12) return;
+        rate = 12;
+        live.forEach((a) => (a.playbackRate = rate));
+      };
+      stage.addEventListener("pointerdown", skip);
+      addEventListener("keydown", skip, { once: true });
+
+      const ready = async () => {
+        await document.fonts.ready.catch(() => {});
+        await Promise.all(
+          Array.from(document.images)
+            .filter((i) => i.closest(".xp-stage"))
+            .map((i) => (i.complete ? null : new Promise((r) => { i.onload = i.onerror = r; setTimeout(r, 2500); })))
+        );
+      };
+
+      const easeInOut = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      const smooth = (a: number, b: number, x: number) => {
+        const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+        return t * t * (3 - 2 * t);
+      };
+
+      async function run() {
+        await ready();
+        fit();
+        stage.classList.add("is-ready");
+
+        const flipStart = 650;
+        const n = leaves.length;
+        const starts: number[] = [];
+        const durs: number[] = [];
+        let t = flipStart;
+        for (let i = 0; i < n; i++) {
+          const p = i / (n - 1);
+          starts.push(t);
+          durs.push(430 + 520 * p * p);
+          t += 70 + 260 * p * p * p; // accelerate → decelerate
+        }
+        const lastStart = starts[n - 1];
+        // the camera starts pushing in while the last page is still settling on the left
+        const zoomAt = lastStart + durs[n - 1] * 0.55;
+
+        // 1. Magazine lands on the table and straightens out before the last page turns.
+        //    (Never animate opacity on .xp-book: it would flatten preserve-3d.)
+        anim(
+          book,
+          [
+            { transform: "translateY(55vh) rotateX(50deg) rotateZ(-14deg) scale(.7)", offset: 0 },
+            { transform: "translateY(6vh) rotateX(30deg) rotateZ(-4deg) scale(.86)", offset: flipStart / lastStart },
+            { transform: "translateY(0) rotateX(0deg) rotateZ(0deg) scale(1)", offset: 1 },
+          ],
+          { duration: lastStart, easing: "cubic-bezier(.3,.7,.3,1)" }
+        );
+
+        // 2. Fast flipping. Front/back faces swap visibility exactly at 90°
+        //    (robust in Safari too; no reliance on backface-visibility).
+        // Perf: only keep the leaves that can actually be seen in the DOM render tree.
+        const AHEAD = 8;
+        leaves.forEach((l, i) => (l.style.display = i < AHEAD ? "" : "none"));
+        leaves.forEach((leaf, i) => {
+          const z = getComputedStyle(leaf).getPropertyValue("--z");
+          const o = { delay: starts[i], duration: durs[i], easing: "cubic-bezier(.45,.1,.3,1)" };
+          const vis = (first: string, second: string): Keyframe[] => [
+            { visibility: first }, { visibility: first, offset: 0.5 }, { visibility: second, offset: 0.5 }, { visibility: second },
+          ];
+          anim(leaf.querySelector(".xp-face.front")!, vis("visible", "hidden"), o);
+          anim(leaf.querySelector(".xp-face.back")!, vis("hidden", "visible"), o);
+          anim(leaf.querySelector(".front-shade")!, [{ opacity: 0 }, { opacity: 0.5, offset: 0.48 }, { opacity: 0, offset: 0.5 }, { opacity: 0 }], o);
+          anim(leaf.querySelector(".back-shade")!, [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 0.4, offset: 0.52 }, { opacity: 0 }], o);
+          anim(
+            leaf,
+            [
+              { transform: `rotateY(0deg) translateZ(${z})` },
+              { transform: `rotateY(-90deg) translateZ(${z})`, offset: 0.5 },
+              { transform: `rotateY(-180deg) translateZ(${z})` },
+            ],
+            o
+          ).finished.then(() => {
+            if (leaves[i + AHEAD]) leaves[i + AHEAD].style.display = "";
+            if (i >= 2) leaves[i - 2].style.display = "none"; // buried under newer pages on the left
+            if (i === 1) baseLeft.style.display = "none";
+          });
+        });
+
+        await wait(zoomAt);
+
+        // 3. One continuous camera push into the ad.
+        //    The ad is laid out at full viewport size and only scaled down on the page,
+        //    so it is lifted (same frame, same pixels) onto its own layer and both it and
+        //    the magazine are driven from ONE rAF clock: they cannot drift, and the ad
+        //    is rendered crisp the whole way. It lands at exactly scale(1) = the hero.
+        fit();
+        const r = ad.getBoundingClientRect();
+        const k = r.width / innerWidth;
+        const s = 1 / k;
+        const setAd = (e: number) =>
+          (ad.style.transform = `translate(${r.left * (1 - e)}px, ${r.top * (1 - e)}px) scale(${k + (1 - k) * e})`);
+        Object.assign(ad.style, { position: "fixed", left: "0", top: "0", zIndex: "60", transformOrigin: "0 0" });
+        // the magazine around the ad can be cached as one layer (it's flying out of view anyway);
+        // the ad itself is NOT will-change'd so it re-rasterises crisp on every frame.
+        scene.style.willChange = "transform";
+        setAd(0);
+        body.appendChild(ad);
+
+        const D = 1700;
+        let clock = 0;
+        let prev = performance.now();
+        await new Promise<void>((done) => {
+          const frame = (now: number) => {
+            clock = Math.min(D, clock + (now - prev) * rate);
+            prev = now;
+            const p = clock / D;
+            const e = easeInOut(p);
+            scene.style.transform = `translate(${-r.left * s * e}px, ${-r.top * s * e}px) scale(${1 + (s - 1) * e})`;
+            setAd(e);
+            adPrint.style.opacity = String(1 - smooth(0.35, 0.95, p));
+            vignette.style.opacity = String(0.8 * smooth(0, 0.6, p));
+            if (p < 1) requestAnimationFrame(frame);
+            else done();
+          };
+          requestAnimationFrame(frame);
+        });
+
+        // 4. Handoff in the same frame: the ad simply stays where it is and becomes the hero.
+        hero.appendChild(ad);
+        ad.removeAttribute("style");
+        adPrint.removeAttribute("style");
+        live.forEach((a) => a.cancel());
+        stage.remove();
+        body.classList.remove("xp-loading");
+        body.classList.add("xp-done");
+      }
+
+      // clock + compact header
+      const clocks = () => {
+        const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+        document.querySelectorAll(".xp-clock").forEach((c) => (c.textContent = t));
+      };
+      clocks();
+      setInterval(clocks, 10000);
+      const mini = document.getElementById("xp-mini")!;
+      addEventListener("scroll", () => mini.classList.toggle("is-on", body.classList.contains("xp-done") && scrollY > innerHeight * 0.55), { passive: true });
+
+      run();
+      document.getElementById("xp-replay")!.addEventListener("click", () => location.reload());
+    </script>
+
+    <style is:global>
+      /* ---------- base / stage ---------- */
+      body.xp-loading { overflow: hidden; height: 100svh; }
+      .xp-stage {
+        position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer;
+        background: radial-gradient(ellipse at 50% 45%, #1c1c1c 0%, #070707 75%);
+      }
+      .xp-scene { position: absolute; inset: 0; transform-origin: 0 0; display: grid; place-items: center; perspective: 2400px; }
+      .xp-book {
+        --ph: min(86vh, calc(47vw * 1.3));
+        --pw: calc(var(--ph) / 1.3);
+        position: relative; width: calc(var(--pw) * 2); height: var(--ph);
+        transform-style: preserve-3d; opacity: 0;
+      }
+      .xp-stage.is-ready .xp-book { opacity: 1; } /* static 1 is fine; never animate it */
+      .xp-shadow { position: absolute; inset: -6% -5% -9% -5%; background: radial-gradient(ellipse at 50% 52%, rgba(0,0,0,.6) 0%, rgba(0,0,0,.35) 45%, transparent 70%); transform: translateZ(-20px); }
+      .bg-yellow .xp-stage { background: #f4e94f; }
+      .bg-yellow .xp-shadow { background: radial-gradient(ellipse at 50% 52%, rgba(60,50,0,.45) 0%, rgba(60,50,0,.2) 45%, transparent 70%); }
+      .bg-yellow .xp-hint { color: #1e1d1f; }
+      .xp-vignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at center, transparent 30%, rgba(0,0,0,.55) 100%); }
+      .xp-hint { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: #c6c0aa; opacity: .45; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+
+      .xp-page, .xp-face {
+        position: absolute; top: 0; width: var(--pw); height: 100%;
+        container-type: size; overflow: hidden;
+      }
+      .xp-page.is-left { left: 0; transform: translateZ(-3.5px); }
+      .xp-page.is-right { left: 50%; }
+      .xp-leaf { position: absolute; left: 50%; top: 0; width: var(--pw); height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; transform: translateZ(var(--z)); }
+      .xp-face { left: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+      .xp-face.back { transform: rotateY(180deg); visibility: hidden; }
+      .xp-shade { position: absolute; inset: 0; pointer-events: none; opacity: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+      .front-shade { background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.15)); }
+      .back-shade { transform: rotateY(180deg); background: linear-gradient(270deg, rgba(0,0,0,.6), rgba(0,0,0,.1)); }
+
+      /* paper */
+      .paper {
+        --bg: #f3f1ea;
+        background-color: #f3f1ea;
+        color: #161616;
+        font-family: "Old Standard TT", Georgia, serif;
+        letter-spacing: 0; line-height: 1.25;
+      }
+      .paper::after {
+        display: none;
+        content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+        background-image: var(--grain);
+        background-size: 260px 260px, 600px 600px;  opacity: .3;
+      }
+      .paper.is-left::before, .paper.is-right::before {
+        content: ""; position: absolute; top: 0; bottom: 0; width: 14%; z-index: 6; pointer-events: none;
+      }
+      .paper.is-left::before { right: 0; background: linear-gradient(270deg, rgba(0,0,0,.22), rgba(0,0,0,.05) 35%, transparent); }
+      .paper.is-right::before { left: 0; background: linear-gradient(90deg, rgba(0,0,0,.26), rgba(0,0,0,.05) 35%, transparent); }
+
+      /* ---------- page templates ---------- */
+      .pg { position: absolute; inset: 0; padding: 6cqw 6.5cqw 8cqw; display: flex; flex-direction: column; gap: 2cqw; background: var(--bg); }
+      .folio { position: absolute; left: 6.5cqw; right: 6.5cqw; bottom: 3cqw; display: flex; justify-content: space-between; font-size: 1.9cqw; text-transform: uppercase; letter-spacing: .08em; opacity: .75; }
+      .kicker { font-family: "Anton", sans-serif; text-transform: uppercase; letter-spacing: .12em; font-size: 2.6cqw; border-bottom: .4cqw solid currentColor; padding-bottom: 1cqw; }
+      .h-serif { font-family: "Playfair Display", serif; font-weight: 900; font-size: 8.6cqw; line-height: .95; letter-spacing: -.01em; }
+      .deck { font-style: italic; font-size: 3.3cqw; line-height: 1.2; }
+      .body { font-size: 2.15cqw; line-height: 1.32; text-align: justify; hyphens: auto; }
+      .body p + p { text-indent: 1.5em; }
+      .cols3 { column-count: 3; column-gap: 3cqw; column-rule: .2cqw solid rgba(0,0,0,.25); flex: 1; overflow: hidden; }
+      .dropcap > p:first-child::first-letter { float: left; font-family: "Playfair Display", serif; font-weight: 900; font-size: 9cqw; line-height: .8; padding: .6cqw 1cqw 0 0; }
+
+      .ht { position: relative; }
+      .ht img { width: 100%; height: 100%; object-fit: contain; filter: grayscale(1) contrast(1.15);  }
+      .ht::after {
+        display: none;
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: radial-gradient(circle, rgba(15,12,8,.22) 0 30%, transparent 34%) 0 0 / .8cqw .8cqw;
+        -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; 
+      }
+      .feature-img { height: 34cqh; }
+
+      .pg-brochure { color: #f3f1ea; background: var(--bg); }
+      .br-pre { font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 5cqw; }
+      .br-model { font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 17cqw; line-height: .85; letter-spacing: -.01em; }
+      .duo { flex: 1; min-height: 0; display: grid; place-items: center; }
+      .duo img { max-height: 100%; width: 100%; object-fit: contain; filter: grayscale(1) contrast(1.3) brightness(1.05);  }
+      .br-specs { display: grid; grid-template-columns: repeat(4, 1fr); border-top: .4cqw solid; border-bottom: .4cqw solid; }
+      .br-specs div { padding: 1.5cqw 1cqw; display: flex; flex-direction: column; border-right: .2cqw solid; }
+      .br-specs div:last-child { border-right: 0; }
+      .br-specs b { font-family: "Anton", sans-serif; font-size: 5.4cqw; font-weight: 400; }
+      .br-specs span { font-size: 1.9cqw; text-transform: uppercase; letter-spacing: .06em; }
+      .br-foot { font-size: 2.2cqw; font-style: italic; text-align: center; }
+      .pg-brochure .folio { color: #f3f1ea; }
+
+      .pg-product { color: var(--ink); text-align: center; align-items: center; }
+      .pa-slogan { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 8cqw; line-height: 1; text-transform: uppercase; }
+      .pa-img { flex: 1; width: 100%; min-height: 0; }
+      .pg-product .ht img { filter: grayscale(1) contrast(1.4);  }
+      .pg-product[style*="#22201c"] .ht img {  filter: grayscale(1) contrast(1.3) brightness(1.2); }
+      .pa-brand { font-family: "Anton", sans-serif; font-size: 13cqw; line-height: .9; letter-spacing: .02em; }
+      .pa-sub { font-style: italic; font-size: 3cqw; }
+      .coupon { border: .5cqw dashed; padding: 2cqw 3cqw; display: flex; gap: 3cqw; align-items: center; font-size: 2.1cqw; text-align: left; }
+      .coupon b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 5cqw; white-space: nowrap; }
+
+      .cl-head { display: flex; justify-content: space-between; align-items: end; border-top: 1.2cqw solid; border-bottom: .4cqw solid; padding: 1.2cqw 0; font-family: "Anton", sans-serif; text-transform: uppercase; }
+      .cl-head span:first-child { font-size: 8cqw; line-height: .9; }
+      .cl-head span:last-child { font-size: 2.6cqw; letter-spacing: .1em; }
+      .cl-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, 1fr); gap: 2cqw; min-height: 0; }
+      .cl-item { border: .3cqw solid; padding: 1.6cqw; display: flex; flex-direction: column; gap: .8cqw; overflow: hidden; font-size: 1.9cqw; }
+      .cl-item b { font-family: "Anton", sans-serif; font-weight: 400; font-size: 3.2cqw; letter-spacing: .02em; }
+      .cl-item em { font-family: "Alfa Slab One", serif; font-style: normal; font-size: 2.6cqw; margin-top: auto; }
+      .cl-img { height: 13cqh; }
+
+      .pg-plate { background: #161616; color: #f3f1ea; }
+      .plate-img { flex: 1; min-height: 0; }
+      .pg-plate .ht img {  filter: grayscale(1) contrast(1.2); }
+      .pg-plate .ht::after { background: radial-gradient(circle, rgba(0,0,0,.35) 0 30%, transparent 34%) 0 0 / 1cqw 1cqw; }
+      .plate-cap { font-size: 2.6cqw; font-style: italic; border-top: .3cqw solid; padding-top: 1.5cqw; }
+      .pg-plate .folio { color: #f3f1ea; }
+
+      .pg-sticker { align-items: stretch; }
+      .st-wrap { flex: 1; min-height: 0; display: grid; place-items: center; padding: 2cqw; }
+      .st-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; transform: rotate(-3deg); box-shadow: 0 1.2cqw 2.4cqw rgba(0,0,0,.25); }
+
+      .ct-title { font-family: "Playfair Display", serif; font-weight: 900; font-style: italic; font-size: 15cqw; line-height: .9; border-bottom: 1cqw solid; padding-bottom: 2cqw; }
+      .ct-list { list-style: none; display: flex; flex-direction: column; gap: 2.2cqw; font-size: 3.5cqw; }
+      .ct-list li { display: flex; align-items: baseline; gap: 1.5cqw; }
+      .ct-list i { flex: 1; border-bottom: .3cqw dotted; }
+      .ct-list b { font-family: "Anton", sans-serif; font-weight: 400; }
+      .ct-note { font-size: 2.1cqw; columns: 2; column-gap: 3cqw; text-align: justify; opacity: .85; flex: 1; overflow: hidden; }
+
+      .pg-directory .dir-text { flex: 1; min-height: 0; }
+      .pg-directory .dir-text p { text-indent: 0; margin-bottom: 1cqw; }
+      .xp-adslot {
+        position: relative; flex: none; align-self: center;
+        width: min(100%, calc(60cqh * var(--vr, 1.7778)));
+        aspect-ratio: var(--vr, 1.7778);
+        overflow: hidden;
+        outline: .25cqw solid #1b1814; outline-offset: .8cqw; background: #f4e94f;
+      }
+
+      /* ---------- THE AD / HERO ----------
+         Composition after mercaticulturalipordenone.it: edge-to-edge logo, big name,
+         thin-ruled strip, table-like nav, full-bleed panel. Tybura Garage palette. */
+      .xp-ad {
+        --y: #f4e94f; --ink: #161616;
+        --u: min(1vw, 1.7778vh);
+        --pad: calc(var(--u) * 0.9);
+        position: absolute; left: 0; top: 0; width: 100vw; height: 100vh;
+        transform-origin: 0 0; transform: scale(var(--k, .3));
+        background: var(--y); color: var(--ink); overflow: hidden;
+        display: flex; flex-direction: column; padding: var(--pad);
+        font-family: var(--font-family); font-weight: 600; letter-spacing: -0.04em; line-height: 1;
+      }
+      .xp-ad a { color: inherit; border-bottom: 0; }
+      .xp-hero { position: relative; width: 100%; height: 100vh; }
+      .xp-hero .xp-ad { transform: none; }
+      .tg-label { font-family: "Overused Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -1.2px; fill: currentColor; }
+
+      .h-logo { display: block; width: 100%; height: auto; flex: none; }
+      .h-name { display: flex; justify-content: space-between; align-items: baseline; padding: calc(var(--u) * .8) 0 calc(var(--u) * .9); flex: none; }
+      .h-name h1 { font-size: calc(var(--u) * 4.6); font-weight: 600; letter-spacing: -0.055em; line-height: .9; }
+      .h-name p { font-size: calc(var(--u) * 4.6); letter-spacing: -0.055em; line-height: .9; }
+      .h-strip { display: flex; justify-content: space-between; gap: 2em; font-size: calc(var(--u) * .9); padding: calc(var(--u) * .35) 0; border-top: 1px solid; flex: none; }
+      .h-strip b { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .h-nav { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid; border-bottom: 1px solid; flex: none; }
+      .xp-ad .h-nav > * { padding: calc(var(--u) * .45) calc(var(--u) * .5); font-size: calc(var(--u) * 1.45); border-left: 1px solid; }
+      .xp-ad .h-nav > :first-child { border-left: 0; padding-left: 0; font-size: calc(var(--u) * .9); align-self: end; }
+      .xp-ad .h-nav a:hover { background: var(--ink); color: var(--y); }
+      .h-panel { position: relative; flex: 1; min-height: 0; margin-top: var(--pad); background: var(--ink); color: var(--y); overflow: hidden; }
+      .h-xj { position: absolute; right: 2%; bottom: -6%; height: 112%; width: auto; image-rendering: pixelated; transform-origin: 55% 75%; animation: xj-turn 9s cubic-bezier(.45,0,.55,1) infinite alternate; }
+      /* very subtle "turntable" sway */
+      @keyframes xj-turn {
+        0%   { transform: perspective(1600px) rotateY(-11deg) rotateX(1.5deg) rotateZ(.5deg) translateY(0); }
+        50%  { transform: perspective(1600px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) translateY(-1.2%); }
+        100% { transform: perspective(1600px) rotateY(9deg) rotateX(-1deg) rotateZ(-.5deg) translateY(0); }
+      }
+      @media (prefers-reduced-motion: reduce) { .h-xj { animation: none; } }
+      .h-card { position: absolute; left: var(--pad); top: var(--pad); width: calc(var(--u) * 34); background: var(--y); color: var(--ink); padding: calc(var(--u) * .9); display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
+      .h-card-title { font-size: calc(var(--u) * 1.6); }
+      .h-card ul { list-style: none; border-top: 1px solid; }
+      .h-card li { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 1em; font-size: calc(var(--u) * .95); padding: calc(var(--u) * .35) 0; border-bottom: 1px solid; }
+      .h-card-foot { font-size: calc(var(--u) * 1.6); }
+      .h-big { position: absolute; left: var(--pad); bottom: var(--pad); font-size: calc(var(--u) * 3.4); letter-spacing: -0.05em; line-height: .95; }
+      .xp-ad .h-cta { position: absolute; right: var(--pad); top: var(--pad); background: var(--y); color: var(--ink); font-size: calc(var(--u) * 1.2); padding: calc(var(--u) * .5) calc(var(--u) * .8); }
+      .xp-ad .h-cta:hover { background: #fff; }
+
+      /* a whisper of print screen while it's still in the magazine; fades out as we push in */
+      .ad-print {
+        position: absolute; inset: 0; pointer-events: none; opacity: 0;
+        background: radial-gradient(circle, rgba(60,45,0,.14) 0 30%, transparent 36%) 0 0 / calc(var(--u) * .45) calc(var(--u) * .45);
+      }
+      .xp-stage .ad-print, body > .xp-ad .ad-print { opacity: 1; }
+
+      @media (orientation: portrait) {
+        .xp-ad { --u: min(2.2vw, 1vh); }
+        .h-name { flex-direction: column; gap: .2em; }
+        .h-strip span:first-child { display: none; }
+        .h-nav { grid-template-columns: repeat(4, 1fr); }
+        .xp-ad .h-nav > :first-child { display: none; }
+        .h-nav > :nth-child(2) { border-left: 0; }
+        .h-card { width: calc(100% - var(--pad) * 2); }
+        .h-xj { height: auto; width: 110%; right: -5%; bottom: 12%; }
+        .h-cta { display: none; }
+      }
+
+      /* compact sticky header (appears once the hero scrolls away) */
+      .xp-mini {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+        display: grid; grid-template-columns: 1fr 4fr; gap: 12px; align-items: end;
+        padding: 8px 12px 0; background: #f4e94f; color: #161616;
+        border-bottom: 1px solid #161616;
+        transform: translateY(-105%); transition: transform .35s cubic-bezier(.3,.7,.3,1);
+        letter-spacing: -0.04em;
+      }
+      .xp-mini.is-on { transform: none; }
+      .xp-mini a { color: inherit; border-bottom: 0; }
+      .xp-mini-logo svg { display: block; width: 100%; max-width: 220px; height: auto; padding-bottom: 8px; }
+      .xp-mini-strip { display: flex; justify-content: space-between; font-size: 11px; padding-bottom: 3px; }
+      .xp-mini-strip b { font-weight: 600; }
+      .xp-mini-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
+      .xp-mini-nav a { font-size: 18px; padding: 5px 6px 7px; border-left: 1px solid; }
+      .xp-mini-nav a:hover { background: #161616; color: #f4e94f; }
+      @media (max-width: 640px) { .xp-mini { grid-template-columns: 1fr; } .xp-mini-strip { display: none; } .xp-mini-nav a { font-size: 14px; } }
+
+      /* ---------- site after handoff ---------- */
+      /* ---------- rest of the page (same system as the hero) ---------- */
+      html:has(body.xp-done), body.xp-done { background: #f4e94f; }
+      .xp-site { --y: #f4e94f; --ink: #161616; --pad: 12px; color: var(--ink); background: var(--y); letter-spacing: -0.04em; }
+      .xp-site a { color: inherit; border-bottom: 0; }
+      .g-main { padding: 0 var(--pad); }
+      .g-idx, .g-label { font-size: 11px; line-height: 13px; }
+      .g-grid5, .g-intro, .g-head, .g-row, .g-foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); }
+
+      .g-intro { padding: 72px 0 88px; border-top: 1px solid; }
+      .g-intro .g-idx { padding-top: 6px; }
+      .g-intro-text { grid-column: 2 / 6; font-size: clamp(22px, 2.35vw, 40px); line-height: 1.04; letter-spacing: -0.045em; text-wrap: pretty; }
+
+      .g-backers { padding: 0 0 88px; }
+      .g-logos { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); border-top: 1px solid; border-bottom: 1px solid; }
+      .g-logo-cell { position: relative; aspect-ratio: 3 / 2; display: flex; flex-direction: column; justify-content: space-between; padding: 8px 10px; border-left: 1px solid; transition: background .2s, color .2s; }
+      .g-logo-cell:first-child { border-left: 0; padding-left: 0; }
+      .g-logo-cell:hover { background: var(--ink); color: var(--y); padding-left: 10px; }
+      .g-logo-meta { display: flex; justify-content: space-between; font-size: 11px; line-height: 13px; }
+      .g-logo-mark { flex: 1; margin: 18% 14%; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: transform .35s cubic-bezier(.3,.7,.3,1); }
+      .g-logo-cell:hover .g-logo-mark { transform: scale(1.06); }
+      .g-logo-more-text { font-size: clamp(20px, 2vw, 34px); line-height: 1; letter-spacing: -0.045em; max-width: 12ch; }
+      .g-new { display: inline-block; margin-left: 8px; font-size: 11px; line-height: 1; font-weight: 600; padding: 3px 4px 2px; background: var(--ink); color: var(--y); vertical-align: 3px; }
+      a.g-row:hover .g-new { background: var(--y); color: var(--ink); }
+      .g-block { margin-bottom: var(--pad); }
+      #work, #about, #junkyard { scroll-margin-top: 64px; }
+      html { scroll-behavior: smooth; }
+      .g-band { position: relative; background: var(--ink); color: var(--y); padding: var(--pad); min-height: 38vh; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
+      .g-band-card { align-self: flex-start; width: min(480px, 100%); background: var(--y); color: var(--ink); padding: 12px; display: flex; flex-direction: column; gap: 56px; font-size: 22px; line-height: 1; }
+      .g-band-card span:last-child { font-size: 22px; }
+      .g-band-title { font-size: clamp(30px, 3.4vw, 58px); line-height: .95; letter-spacing: -0.05em; font-weight: 600; }
+      .g-band-link:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+
+      .g-table { border-bottom: 1px solid; }
+      .g-row { align-items: baseline; padding: 7px 0 6px; border-top: 1px solid; font-size: 18px; line-height: 1; transition: background .15s, color .15s; }
+      .g-row i { font-style: normal; font-size: 11px; display: inline-block; width: 28px; vertical-align: 2px; }
+      .g-row-head { font-size: 11px; padding: 6px 0 5px; }
+      .g-row-head span:first-child { padding-left: 28px; }
+      .g-row .g-status { text-align: right; padding-right: 4px; }
+      a.g-row:hover { background: var(--ink); color: var(--y); }
+      .g-row.is-wip { background: var(--ink); color: var(--y); }
+
+      .g-bio { padding: 88px 0 72px; }
+      .g-head { border-top: 1px solid; padding-top: 6px; margin-bottom: 40px; align-items: baseline; }
+      .g-head h2 { grid-column: 2 / 6; font-size: clamp(30px, 3.4vw, 58px); line-height: .95; letter-spacing: -0.05em; font-weight: 600; }
+      .g-bio-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); }
+      .g-bio-col { display: flex; flex-direction: column; gap: 12px; }
+      .g-list { list-style: none; border-top: 1px solid; }
+      .g-list li { font-size: 18px; line-height: 1; padding: 6px 0 5px; border-bottom: 1px solid; }
+      .g-list a:hover { background: var(--ink); color: var(--y); }
+      .g-bio-story { grid-column: 3 / 6; column-count: 3; column-gap: var(--pad); font-size: 14px; line-height: 16px; letter-spacing: -0.02em; }
+      .g-bio-story p { break-inside: avoid; margin-bottom: 14px; text-wrap: pretty; }
+      .xp-site .g-bio-story a { border-bottom: 0; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+      .g-photos { display: grid; grid-template-columns: 1fr 1fr; gap: var(--pad); margin-bottom: 88px; }
+      .g-photo-frame { aspect-ratio: 702 / 495; overflow: hidden; background: var(--ink); }
+      .g-photo-frame img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.05); }
+      .g-photo figcaption { display: flex; justify-content: space-between; gap: 1em; border-top: 1px solid; margin-top: 6px; padding-top: 5px; font-size: 11px; line-height: 13px; }
+
+      .g-band-junk { min-height: 70vh; }
+      .g-junk { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--pad); }
+      .g-junk-item { display: flex; flex-direction: column; gap: 6px; font-size: 11px; line-height: 13px; }
+      .g-junk-item img { width: 100%; aspect-ratio: 1; object-fit: contain; padding: 10%; background: #222; transition: background .15s; }
+      .g-junk-item:hover img { background: var(--y); }
+
+      .g-foot { padding: 0 var(--pad) var(--pad); }
+      .g-foot-grid { border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
+      .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
+      .g-foot-logo { display: block; width: 100%; height: auto; }
+
+      @media (max-width: 1024px) {
+        .g-intro, .g-head, .g-foot-grid, .g-bio-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+        .g-intro-text, .g-head h2, .g-bio-story { grid-column: 1 / -1; }
+        .g-bio-story { column-count: 2; }
+        .g-row { grid-template-columns: 2fr 1.4fr 1fr 1fr; }
+        .g-row span:nth-child(3) { display: none; }
+        .g-junk { grid-template-columns: repeat(3, 1fr); }
+        .g-logos { grid-template-columns: repeat(2, 1fr); }
+        .g-logo-cell:nth-child(odd) { border-left: 0; }
+        .g-logo-cell:nth-child(n + 3) { border-top: 1px solid; }
+      }
+      @media (max-width: 640px) {
+        .g-bio-story { column-count: 1; }
+        .g-photos { grid-template-columns: 1fr; }
+        .g-row { grid-template-columns: 2fr 1fr 1fr; font-size: 15px; }
+        .g-row span:nth-child(2) { display: none; }
+        .g-junk { grid-template-columns: repeat(2, 1fr); }
+        .g-foot-grid { grid-template-columns: 1fr; }
+      }
+      body.xp-loading .xp-site > :not(.xp-hero) { visibility: hidden; }
+      .xp-replay {
+        position: fixed; right: 12px; bottom: 12px; z-index: 200; display: none;
+        font: inherit; color: var(--color-bg); background: var(--color-text); border: 0; padding: 8px 10px; cursor: pointer;
+      }
+      .xp-done .xp-replay { display: block; }
+    </style>
+  </body>
+</html>
