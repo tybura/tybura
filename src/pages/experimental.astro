@@ -561,6 +561,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         rate = 12;
         live.forEach((a) => (a.playbackRate = rate));
       };
+      if (matchMedia("(hover: none), (pointer: coarse)").matches) document.querySelector(".xp-hint")!.textContent = "tap to skip";
       stage.addEventListener("pointerdown", skip);
       addEventListener("keydown", skip, { once: true });
 
@@ -688,6 +689,18 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         stage.remove();
         body.classList.remove("xp-loading");
         body.classList.add("xp-done");
+        try { sessionStorage.setItem("xp-seen", "1"); } catch {}
+      }
+
+      // The preloader plays once per browser session: coming back (e.g. from /experimental/junk)
+      // goes straight to the page. ?speed=… or ?replay always plays it.
+      const seen = (() => { try { return sessionStorage.getItem("xp-seen") === "1"; } catch { return false; } })();
+      function skipIntro() {
+        hero.appendChild(ad);
+        ad.removeAttribute("style");
+        stage.remove();
+        body.classList.remove("xp-loading");
+        body.classList.add("xp-done");
       }
 
       // clock + compact header
@@ -700,7 +713,8 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       const mini = document.getElementById("xp-mini")!;
       addEventListener("scroll", () => mini.classList.toggle("is-on", body.classList.contains("xp-done") && scrollY > innerHeight * 0.55), { passive: true });
 
-      run();
+      if (seen && !params.has("speed") && !params.has("replay")) skipIntro();
+      else run();
     </script>
 
     <style is:global>
