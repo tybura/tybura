@@ -208,7 +208,7 @@ const leafTpls: [Tpl, Tpl][] = [
 const N = leafTpls.length;
 
 // Hero data
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 type Proj = { name: string; type: string; location: string; year: string; status: string; url?: string; isNew?: boolean };
 // Experimental-only additions (production content collection untouched)
 const extraProjects: Proj[] = [
@@ -223,7 +223,15 @@ const backers = [
   { file: "sequoia", name: "Sequoia Capital", short: "Sequoia", m: "14% 16%" },
   { file: "ycombinator", name: "Y Combinator", short: "YC", m: "15% 14%" },
   { file: "hf0", name: "hf0", short: "hf0", m: "22% 16%" },
-].filter((b) => existsSync(`public/experimental/logos/${b.file}.svg`));
+].filter((b) => existsSync(`public/experimental/logos/${b.file}.svg`))
+  // inline the SVG (recoloured to currentColor) instead of a CSS mask: masks flicker on iOS while scrolling
+  .map((b) => ({
+    ...b,
+    svg: readFileSync(`public/experimental/logos/${b.file}.svg`, "utf8")
+      .replace(/<\?xml[^>]*>/, "")
+      .replace(/fill="#000(000)?"/gi, 'fill="currentColor"')
+      .replace("<svg ", '<svg aria-hidden="true" preserveAspectRatio="xMidYMid meet" '),
+  }));
 const wip = allProjects.filter((p) => p.status === "WIP").slice(0, 3);
 const garageNow = (wip.length ? wip : allProjects.slice(0, 3)).map((p) => ({ name: p.name, type: p.type, year: p.year }));
 const delivered = allProjects.filter((p) => p.status === "LIVE").length;
@@ -409,7 +417,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
               {backers.map((b, i) => (
                 <div class="g-logo-cell">
                   <div class="g-logo-meta"><span>{pad2(i + 1)}</span><span>{b.name}</span></div>
-                  <div class="g-logo-mark" role="img" aria-label={b.name} style={`--logo:url(/experimental/logos/${b.file}.svg);margin:${b.m}`} />
+                  <div class="g-logo-mark" role="img" aria-label={b.name} style={`margin:${b.m}`} set:html={b.svg} />
                   <div class="g-logo-meta"><span>Portfolio founders</span><span>→</span></div>
                 </div>
               ))}
@@ -1010,7 +1018,8 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .g-logo-cell:first-child { border-left: 0; padding-left: 0; }
       .g-logo-cell:hover { background: var(--ink); color: var(--y); padding-left: 10px; }
       .g-logo-meta { display: flex; justify-content: space-between; font-size: 11px; line-height: 13px; }
-      .g-logo-mark { flex: 1; margin: 18% 14%; background: currentColor; -webkit-mask: var(--logo) center / contain no-repeat; mask: var(--logo) center / contain no-repeat; transition: transform .35s cubic-bezier(.3,.7,.3,1); }
+      .g-logo-mark { flex: 1; min-height: 0; margin: 18% 14%; display: flex; transition: transform .35s cubic-bezier(.3,.7,.3,1); }
+      .g-logo-mark svg { width: 100%; height: 100%; display: block; fill: currentColor; }
       .g-logo-cell:hover .g-logo-mark { transform: scale(1.06); }
       .g-logo-more-text { font-size: clamp(20px, 2vw, 34px); line-height: 1; letter-spacing: -0.045em; max-width: 12ch; }
       .g-new { display: inline-block; margin-left: 8px; font-size: 11px; line-height: 1; font-weight: 600; padding: 3px 4px 2px; background: var(--ink); color: var(--y); vertical-align: 3px; }
@@ -1147,6 +1156,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-logo-cell:hover { padding-left: 10px; }
         .g-logo-cell:first-child:hover { padding-left: 0; }
         .g-logo-cell:hover .g-logo-mark { transform: none; }
+        .g-logo-cell, .g-logo-mark { transition: none; }
         .g-junk-item:hover img { background: #222; }
         .xp-mini-nav a:active, .xp-ad .h-nav a:active, a.g-row:active, .g-list a:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
         .xp-site a, .xp-site button { -webkit-tap-highlight-color: transparent; }
