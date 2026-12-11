@@ -7,7 +7,6 @@
 // Debug: ?speed=0.3 (slow-mo), ?speed=3 (fast). Click / any key skips.
 import "../styles/global.css";
 import { getCollection } from "astro:content";
-import { PROFILE_URL } from "../lib/nowPlaying";
 
 const junk = await getCollection("junk");
 const J = (slug: string) => {
@@ -463,11 +462,11 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       <!-- Footer -->
       <footer class="g-foot">
         <!-- Shop radio: live "now playing" (src/lib/nowPlaying.ts). Hidden until a track loads. -->
-        <a class="g-radio" id="g-radio" href={PROFILE_URL} target="_blank" rel="noopener" hidden>
+        <div class="g-radio" id="g-radio" hidden>
           <span class="g-radio-tag"><i class="g-radio-dot"></i><span id="g-radio-state">On air</span></span>
           <span class="g-radio-track"><b id="g-radio-name"></b><span id="g-radio-artist"></span></span>
           <span class="g-radio-meta"><span>Shop radio</span><span id="g-radio-when"></span></span>
-        </a>
+        </div>
         <div class="g-foot-grid">
           <div>
             <p>Tybura Garage LLC</p>
@@ -981,7 +980,6 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .g-foot-logo { display: block; width: 100%; height: auto; }
       .xp-site .g-radio[hidden] { display: none; }
       .xp-site .g-radio { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: end; margin: 24px 0; padding: 10px var(--pad) 12px; background: var(--ink); color: var(--y); }
-      .xp-site .g-radio:hover { color: var(--ink); background: var(--y); outline: 1px solid var(--ink); outline-offset: -1px; }
       .g-radio-tag { align-self: start; display: inline-flex; align-items: center; gap: 6px; font-size: 11px; line-height: 13px; text-transform: uppercase; letter-spacing: 0; }
       .g-radio-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid currentColor; }
       .g-radio.is-live .g-radio-dot { background: currentColor; animation: g-blink 1.1s steps(1) infinite; }

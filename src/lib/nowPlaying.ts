@@ -11,11 +11,6 @@ const LASTFM_USER = "tybura";
 const LASTFM_KEY = "2b8dffb034a59af8058573c8e0d5b2d0";
 const LISTENBRAINZ_USER = "tybura";
 
-export const PROFILE_URL =
-  SOURCE === "listenbrainz"
-    ? `https://listenbrainz.org/user/${LISTENBRAINZ_USER}/`
-    : `https://www.last.fm/user/${LASTFM_USER}`;
-
 export interface Track {
   name: string;
   artist: string;

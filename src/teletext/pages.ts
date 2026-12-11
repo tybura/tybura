@@ -335,7 +335,7 @@ const radio: PageDef = {
   render: (ctx) => {
     const heading = bigText("Radio", { fg: "w" });
     heading[1] = put(heading[1], 30, s(" ON AIR ", "w", "r", { flash: true }));
-    const top = [...heading, bar("500", "ListenBrainz · scrobbling live", { a: "m", b: "b" }), blank()];
+    const top = [...heading, bar("500", "Spotify · scrobbling live", { a: "m", b: "b" }), blank()];
     const { state, tracks } = ctx.music;
     if (state !== "ok" || !tracks.length) {
       return [
@@ -358,7 +358,6 @@ const radio: PageDef = {
         fill("b", s(" RECENTLY PLAYED", "y")),
         ...rest.slice(0, 8).map((t) => row(s(" " + ago(t.uts) + " ", "c"), s(fit(`${t.artist} - ${t.name}`, 32), "w"))),
         blank(),
-        linkRow(row(s(" Full history at listenbrainz.org ↗", "c")), "https://listenbrainz.org/user/tybura/"),
       ],
     ];
   },
