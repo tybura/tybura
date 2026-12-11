@@ -177,7 +177,9 @@ const extraProjects: Proj[] = [
   { name: "Nåie Lab", type: "Cosmetics Brand", location: "Poland", year: "2026", status: "WIP", isNew: true },
   { name: "Nava Holdings", type: "PropTech Holding", location: "Poland", year: "2026", status: "LIVE", url: "https://nava.holdings/", isNew: true },
 ];
-const allProjects: Proj[] = [...extraProjects, ...((await getCollection("projects"))[0]?.data.projects ?? [])];
+// status overrides for this page only (content collection untouched)
+const statusFix: Record<string, string> = { Hammock: "LIVE" };
+const allProjects: Proj[] = [...extraProjects, ...((await getCollection("projects"))[0]?.data.projects ?? [])].map((p) => (statusFix[p.name] ? { ...p, status: statusFix[p.name] } : p));
 const backers = [
   { file: "a16z", name: "Andreessen Horowitz", short: "a16z", m: "9% 17%" },
   { file: "sequoia", name: "Sequoia Capital", short: "Sequoia", m: "14% 16%" },
@@ -832,14 +834,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .xp-ad .h-nav > :first-child { border-left: 0; padding-left: 0; font-size: calc(var(--u) * .9); align-self: end; }
       .xp-ad .h-nav a:hover { background: var(--ink); color: var(--y); }
       .h-panel { position: relative; flex: 1; min-height: 0; margin-top: var(--pad); background: var(--ink); color: var(--y); overflow: hidden; }
-      .h-xj { position: absolute; right: 2%; bottom: -6%; height: 112%; width: auto; image-rendering: pixelated; transform-origin: 55% 75%; animation: xj-turn 9s cubic-bezier(.45,0,.55,1) infinite alternate; }
-      /* very subtle "turntable" sway */
-      @keyframes xj-turn {
-        0%   { transform: perspective(1600px) rotateY(-11deg) rotateX(1.5deg) rotateZ(.5deg) translateY(0); }
-        50%  { transform: perspective(1600px) rotateY(0deg) rotateX(0deg) rotateZ(0deg) translateY(-1.2%); }
-        100% { transform: perspective(1600px) rotateY(9deg) rotateX(-1deg) rotateZ(-.5deg) translateY(0); }
-      }
-      @media (prefers-reduced-motion: reduce) { .h-xj { animation: none; } }
+      .h-xj { position: absolute; right: 2%; bottom: -6%; height: 112%; width: auto; image-rendering: pixelated; }
       .h-card { position: absolute; left: var(--pad); top: var(--pad); width: calc(var(--u) * 34); background: var(--y); color: var(--ink); padding: calc(var(--u) * .9); display: flex; flex-direction: column; gap: calc(var(--u) * .8); }
       .h-card-title { font-size: calc(var(--u) * 1.6); }
       .h-card ul { list-style: none; border-top: 1px solid; }
