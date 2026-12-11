@@ -490,7 +490,6 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         </div>
         <svg class="g-foot-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
       </footer>
-      <button class="xp-replay" id="xp-replay" type="button">↻ Replay preloader</button>
     </div>
 
     <script>
@@ -771,7 +770,6 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       }
 
       run();
-      document.getElementById("xp-replay")!.addEventListener("click", () => location.reload());
     </script>
 
     <style is:global>
@@ -1107,11 +1105,6 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-foot-grid { grid-template-columns: 1fr; }
       }
       body.xp-loading .xp-site > :not(.xp-hero) { visibility: hidden; }
-      .xp-replay {
-        position: fixed; right: 12px; bottom: 12px; z-index: 200; display: none;
-        font: inherit; color: var(--color-bg); background: var(--color-text); border: 0; padding: 8px 10px; cursor: pointer;
-      }
-      .xp-done .xp-replay { display: block; }
     </style>
   </body>
 </html>
