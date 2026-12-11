@@ -120,6 +120,43 @@ const contents: Tpl = (side) => `
     ${folio(side)}
   </div>`;
 
+// Final left page: colourful Main Street display ads (invented local businesses), so the
+// yellow Tybura Garage ad sits among other loud, flat-colour small-business ads.
+const starPts = Array.from({ length: 32 }, (_, i) => {
+  const a = (i / 32) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? 36 : 50;
+  return (50 + Math.cos(a) * r).toFixed(1) + "," + (50 + Math.sin(a) * r).toFixed(1);
+}).join(" ");
+const STAR = (fill: string) => '<svg class="ms-star" viewBox="0 0 100 100" aria-hidden="true"><polygon fill="' + fill + '" points="' + starPts + '"/></svg>';
+const TIRE = `<svg class="ms-tire" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#1c2238"/><circle cx="50" cy="50" r="48" fill="none" stroke="#f1e6cc" stroke-width="3" stroke-dasharray="4 5"/><circle cx="50" cy="50" r="27" fill="#f1e6cc"/><circle cx="50" cy="50" r="19" fill="#c8372d"/><circle cx="50" cy="50" r="6" fill="#f1e6cc"/></svg>`;
+const ARROW = `<svg class="ms-arrow" viewBox="0 0 120 50" aria-hidden="true"><path d="M0 12h86V0l34 25-34 25V38H0z" fill="#ec8a2e"/><text x="44" y="31" text-anchor="middle">VACANCY</text></svg>`;
+const mainStreet: Tpl = (side) => `
+  <div class="pg pg-mainst">
+    <div class="ms-head"><span>Main Street</span><span>Shop local · Est. 1946</span></div>
+    <div class="ms-grid">
+      <div class="ms-ad ms-diner">
+        <div class="ms-diner-top"><i>Eat at</i><b>Starlite</b><em>Diner</em></div>
+        <div class="ms-diner-star">${STAR("#3fb2a8")}<span>Pie &amp;<br/>coffee<br/><b>25¢</b></span></div>
+        <div class="ms-diner-foot"><span>Open all night</span><span>Hwy 30 &amp; Elm</span></div>
+        <div class="ms-check"></div>
+      </div>
+      <div class="ms-ad ms-motel">
+        <b>Sleepy<br/>Pines</b><span class="ms-motel-sub">Motor Lodge</span>${ARROW}
+        <ul><li>Color TV</li><li>Air cooled</li><li>Heated pool</li></ul>
+        <small>Route 66 · Exit 12</small>
+      </div>
+      <div class="ms-ad ms-tires">
+        ${TIRE}
+        <div><span>Big Hank's</span><b>Tire Mart</b><p>Buy 3 get the 4th</p><strong>FREE!</strong></div>
+      </div>
+      <div class="ms-ad ms-hardware">
+        <span class="ms-since">Since 1946</span>
+        <b>Ritter &amp; Sons</b><em>Hardware</em>
+        <p>Nuts · Bolts · Paint · Glass<br/>Keys cut while you wait</p>
+      </div>
+    </div>
+    ${folio(side)}
+  </div>`;
+
 // Leaves: [front (right page), back (left page)]. Last leaf's back = final left page.
 const leafTpls: [Tpl, Tpl][] = [
   [
@@ -164,7 +201,7 @@ const leafTpls: [Tpl, Tpl][] = [
   ],
   [
     productAd(J("k3pv").src, "#f2c21b", "#1b1410", "Tough on stains. Easy on you.", "TIDE", "Ask your grocer about the new family size."),
-    feature(J("5tfa").src, "Garage culture", "Who Fixes the Fixers?", "A visit to the last honest body shop on the East Side.", 3),
+    mainStreet,
   ],
 ];
 
@@ -289,14 +326,11 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
           <div class="xp-page xp-base-left paper is-left" id="xp-base-left" set:html={baseLeft} />
           <div class="xp-page xp-base-right paper is-right">
             <div class="pg pg-directory">
-              <div class="cl-head"><span>Service Directory</span><span>Auto · Body · Paint</span></div>
-              <div class="dir-text cols3 body">
-                <p><b>ACE TRANSMISSION.</b> Rebuilds while you wait. 30 yrs exp. Ask for Sal.</p>
-                <p><b>BUD'S TIRE & LUBE.</b> Retreads, alignments, free coffee. Open Sat.</p>
-                <p><b>KOWALSKI BROS. RADIATOR.</b> Hot rods & classics our specialty.</p>
-                <p><b>MIDWAY GLASS.</b> Windshields installed same day. Insurance welcome.</p>
-                <p><b>DEL'S UPHOLSTERY.</b> Tuck & roll, vinyl, headliners. Since 1958.</p>
-                <p><b>NORTH STAR TOWING.</b> 24 hr service. No job too small.</p>
+              <div class="cl-head ms-cl"><span>Shopper's Guide</span><span>Auto · Food · Fun</span></div>
+              <div class="dir-text ms-row">
+                <div class="ms-ad ms-suds"><b>Suds-O-Matic</b><span>Coin laundry</span><i class="ms-bubbles"></i><em>Wash 10¢ · Dry 5¢</em><small>Open 7 to 11 · 7 days</small></div>
+                <div class="ms-ad ms-bowl"><span>Fenwick's</span><b>Bowl-O-Rama</b><svg class="ms-pin" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 2c-6 0-8 6-7 12 1 5 3 8 2 12-2 7-9 14-9 28 0 12 5 22 14 22s14-10 14-22c0-14-7-21-9-28-1-4 1-7 2-12 1-6-1-12-7-12z" fill="#f6ecd6"/><rect x="22" y="18" width="16" height="3" fill="#c8372d"/><rect x="21" y="23" width="18" height="3" fill="#c8372d"/></svg><em>24 lanes · Air conditioned</em><small>Family night Tuesday</small></div>
+                <div class="ms-ad ms-donut"><b>Dot's</b><span>Donuts</span><i class="ms-dnut"></i><em>Hot at 5 a.m.</em><small>Dozen 49¢</small></div>
               </div>
               <div class="xp-adslot" id="xp-adslot">
                 <!-- THE AD (also the homepage hero) -->
@@ -795,6 +829,67 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .ct-list b { font-family: "Anton", sans-serif; font-weight: 400; }
       .ct-note { font-size: 2.1cqw; columns: 2; column-gap: 3cqw; text-align: justify; opacity: .85; flex: 1; overflow: hidden; }
 
+      /* ---------- Main Street display ads (final spread) ---------- */
+      .pg-mainst { --bg: #f3f1ea; gap: 1.6cqw; }
+      .ms-head, .ms-cl { display: flex; justify-content: space-between; align-items: end; border-top: 1.2cqw solid; border-bottom: .4cqw solid; padding: 1.2cqw 0; font-family: "Anton", sans-serif; text-transform: uppercase; }
+      .ms-head span:first-child { font-size: 8cqw; line-height: .9; }
+      .ms-head span:last-child { font-size: 2.6cqw; letter-spacing: .1em; }
+      .ms-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: 1.2fr 1.15fr .85fr; gap: 1.6cqw; }
+      .ms-ad { position: relative; overflow: hidden; border: .35cqw solid #161616; display: flex; flex-direction: column; line-height: .92; }
+      /* diner: cherry red, turquoise starburst, checkerboard */
+      .ms-diner { grid-column: 1 / -1; background: #c8372d; color: #f6ecd6; padding: 2.4cqw 3cqw 0; }
+      .ms-diner-top i { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; font-size: 5cqw; }
+      .ms-diner-top b { display: block; font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 10.5cqw; letter-spacing: -.01em; text-transform: uppercase; color: #f6ecd6; text-shadow: .6cqw .6cqw 0 #1d2a4a; }
+      .ms-diner-top em { display: block; font-family: "Anton", sans-serif; font-style: normal; font-size: 6cqw; letter-spacing: .35em; text-transform: uppercase; margin-top: .6cqw; }
+      .ms-diner-star { position: absolute; right: 1.5cqw; top: 1.2cqw; width: 19cqw; aspect-ratio: 1; display: grid; place-items: center; }
+      .ms-diner-star .ms-star { position: absolute; inset: 0; width: 100%; height: 100%; animation: none; }
+      .ms-diner-star span { position: relative; text-align: center; font-family: "Anton", sans-serif; text-transform: uppercase; color: #1d2a4a; font-size: 2.6cqw; line-height: 1; transform: rotate(-8deg); }
+      .ms-diner-star span b { font-size: 6.5cqw; display: block; }
+      .ms-diner-foot { display: flex; justify-content: space-between; margin-top: auto; padding: 1.2cqw 0; font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.6cqw; letter-spacing: .12em; border-top: .3cqw solid; }
+      .ms-check { height: 3cqw; margin: 0 -3cqw; background: repeating-conic-gradient(#161616 0 25%, #f6ecd6 0 50%) 0 0 / 3cqw 3cqw; }
+      /* motel: pine green, orange arrow */
+      .ms-motel { background: #2f6b4f; color: #f6ecd6; padding: 1.8cqw 2.4cqw; gap: .5cqw; }
+      .ms-motel > b { font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; font-size: 6cqw; line-height: .85; }
+      .ms-motel-sub { font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.6cqw; letter-spacing: .25em; color: #ec8a2e; }
+      .ms-arrow { flex: none; width: 55%; height: 4.6cqw; margin: .3cqw 0; }
+      .ms-arrow text { font-family: "Anton", sans-serif; font-size: 15px; fill: #2f6b4f; letter-spacing: 1px; }
+      .ms-motel ul { list-style: none; font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.3cqw; letter-spacing: .08em; line-height: 1.2; margin-top: auto; columns: 2; column-gap: 1cqw; font-size: 1.9cqw; }
+      .ms-motel ul li::before { content: "★ "; color: #ec8a2e; }
+      .ms-motel small, .ms-tires p, .ms-hardware p { font-size: 1.9cqw; font-family: "Old Standard TT", serif; font-style: italic; }
+      /* tires: cream, navy, red */
+      .ms-tires { background: #f1e6cc; color: #1c2238; flex-direction: row; align-items: center; gap: 1.6cqw; padding: 1.6cqw; }
+      .ms-tire { width: 15cqw; flex: none; height: auto; }
+      .ms-tires span { display: block; font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; font-size: 3.6cqw; color: #c8372d; }
+      .ms-tires b { display: block; font-family: "Anton", sans-serif; font-weight: 400; text-transform: uppercase; font-size: 6.2cqw; }
+      .ms-tires p { margin-top: .8cqw; font-style: normal; font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.2cqw; }
+      .ms-tires strong { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 5cqw; color: #c8372d; }
+      /* hardware: navy, orange */
+      .ms-hardware { grid-column: 1 / -1; background: #1f3a5f; color: #f6ecd6; padding: 1.8cqw 2.6cqw; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 3cqw; align-content: center; }
+      .ms-since { grid-row: 1 / 4; align-self: center; background: #ec8a2e; color: #1f3a5f; border-radius: 50%; width: 11cqw; aspect-ratio: 1; display: grid; place-items: center; text-align: center; font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.2cqw; padding: 1.5cqw; transform: rotate(-10deg); }
+      .ms-hardware b { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 6.2cqw; }
+      .ms-hardware em { font-family: "Anton", sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .3em; font-size: 2.8cqw; color: #ec8a2e; }
+      .ms-hardware p { grid-column: 2; font-size: 2.3cqw; margin-top: 1cqw; line-height: 1.2; opacity: .9; }
+      /* right page small ads above the Tybura Garage ad */
+      .ms-cl span:first-child { font-size: 6cqw; line-height: .9; }
+      .ms-cl span:last-child { font-size: 2.4cqw; letter-spacing: .1em; }
+      .pg-directory .ms-row { display: grid; grid-template-columns: 1.15fr 1.15fr .9fr; gap: 1.6cqw; columns: auto; }
+      .ms-row .ms-ad { padding: 1.8cqw; gap: .7cqw; text-align: left; }
+      .ms-row b { font-family: "Alfa Slab One", serif; font-weight: 400; font-size: 4.4cqw; line-height: .9; }
+      .ms-row span { font-family: "Anton", sans-serif; text-transform: uppercase; font-size: 2.4cqw; letter-spacing: .14em; }
+      .ms-row em { font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; font-size: 2.8cqw; margin-top: auto; }
+      .ms-row small { font-size: 1.7cqw; font-style: italic; border-top: .25cqw solid; padding-top: .6cqw; }
+      .ms-suds { background: #2a8c8c; color: #f6ecd6; }
+      .ms-bowl { background: #e46b2a; color: #1d2a4a; }
+      .ms-bowl span { font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; text-transform: none; letter-spacing: 0; font-size: 3cqw; }
+      .ms-donut { background: #f0a3ae; color: #4a2418; text-align: center !important; align-items: center; }
+      .ms-bubbles { flex: 1; min-height: 0; background:
+        radial-gradient(circle at 30% 35%, transparent 2.2cqw, #f6ecd6 2.3cqw 2.6cqw, transparent 2.7cqw),
+        radial-gradient(circle at 70% 55%, transparent 3.2cqw, #f6ecd6 3.3cqw 3.6cqw, transparent 3.7cqw),
+        radial-gradient(circle at 40% 80%, transparent 1.4cqw, #f6ecd6 1.5cqw 1.8cqw, transparent 1.9cqw); }
+      .ms-pin { flex: 1; min-height: 0; width: 100%; }
+      .ms-dnut { flex: 1; min-height: 0; width: 100%; background:
+        radial-gradient(circle at 50% 50%, transparent 2.2cqw, #8a4a2b 2.3cqw 4.8cqw, #f6ecd6 4.9cqw 5.3cqw, transparent 5.4cqw); }
+      .ms-donut b { font-family: "Playfair Display", serif; font-style: italic; font-weight: 900; font-size: 7cqw; }
       .pg-directory .dir-text { flex: 1; min-height: 0; }
       .pg-directory .dir-text p { text-indent: 0; margin-bottom: 1cqw; }
       .xp-adslot {
