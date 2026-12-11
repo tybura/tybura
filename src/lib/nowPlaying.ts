@@ -5,8 +5,12 @@
 // ListenBrainz is free, keyless, CORS-open and can record Spotify listens
 // natively (listenbrainz.org → Settings → Connect services → Spotify).
 //
+// "spotify" reads Emil's account directly through our own /api/now-playing
+// (Vercel function, api/now-playing.js). Until its env vars are set, or where
+// /api doesn't exist (astro dev/preview), it falls back to ListenBrainz.
+//
 // Switch sources here: set SOURCE and the matching user name.
-export const SOURCE = "listenbrainz" as "lastfm" | "listenbrainz";
+export const SOURCE = "spotify" as "spotify" | "lastfm" | "listenbrainz";
 const LASTFM_USER = "tybura";
 const LASTFM_KEY = "2b8dffb034a59af8058573c8e0d5b2d0";
 const LISTENBRAINZ_USER = "tybura";
@@ -62,9 +66,34 @@ async function listenbrainz(limit: number): Promise<Track[]> {
   return (playing ? [lbTrack(playing, true), ...recent] : recent).slice(0, limit);
 }
 
+let spotifyOff = false;
+/** Track from /api/now-playing; undefined when that endpoint isn't set up here. */
+async function spotify(): Promise<Track | null | undefined> {
+  if (spotifyOff) return undefined;
+  const res = await fetch("/api/now-playing").catch(() => null);
+  const json = res && (await res.json().catch(() => null));
+  if (!res || !json || json.configured === false || res.status === 404) {
+    spotifyOff = true;
+    return undefined;
+  }
+  if (!res.ok) throw new Error(json.error || String(res.status));
+  if (json.empty) return null;
+  return { name: json.name, artist: json.artist, album: json.album, now: !!json.now, uts: json.uts };
+}
+
 /** Most recent tracks, newest first; the first one has now=true while it plays. */
-export function fetchRecent(limit = 1): Promise<Track[]> {
-  return SOURCE === "listenbrainz" ? listenbrainz(limit) : lastfm(limit);
+export async function fetchRecent(limit = 1): Promise<Track[]> {
+  if (SOURCE === "lastfm") return lastfm(limit);
+  if (SOURCE === "spotify") {
+    const t = await spotify();
+    if (t !== undefined) {
+      if (limit === 1) return t ? [t] : [];
+      // longer history (/teletext) still comes from ListenBrainz, headed by Spotify's live track
+      const rest = await listenbrainz(limit).catch(() => []);
+      return t ? [t, ...rest.filter((r) => !(r.name === t.name && r.artist === t.artist))].slice(0, limit) : rest;
+    }
+  }
+  return listenbrainz(limit);
 }
 
 /**
