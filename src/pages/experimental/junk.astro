@@ -236,6 +236,7 @@ const socialLinks = [
       .xp-mini-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
       .xp-mini-nav a { font-size: 18px; padding: 5px 6px 7px; border-left: 1px solid; }
       .xp-mini-nav a:hover, .xp-mini-nav a[aria-current] { background: var(--ink); color: var(--y); }
+      html:has(.j-box[open]) { overflow: hidden; }
 
       .g-main { padding: 0 var(--pad); }
       .g-idx { font-size: 11px; line-height: 13px; }
@@ -310,6 +311,46 @@ const socialLinks = [
         .j-filter button { font-size: 14px; }
         .g-foot-grid { grid-template-columns: 1fr; }
         .j-box-meta button { font-size: 14px; padding: 8px; }
+      }
+
+      /* ---------- mobile QA (phones 360–430px) ---------- */
+      @media (max-width: 640px) {
+        .xp-mini { gap: 4px; }
+        .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
+        .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        .g-idx { font-size: 12px; line-height: 14px; }
+        .j-head { padding-top: 24px; }
+        .j-intro { padding: 20px 0 32px; }
+
+        /* filter: ruled 3-col table of 44px cells */
+        .j-filter { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 0; }
+        .j-filter button, .j-filter button:first-child, .j-filter button:hover, .j-filter button.is-active { justify-content: space-between; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; border-right: 1px solid; border-bottom: 1px solid; }
+        .j-filter button:nth-child(3n) { border-right: 0; }
+        .j-filter button i { font-size: 12px; }
+
+        .j-grid { row-gap: 20px; }
+        .j-item figcaption { font-size: 12px; line-height: 15px; }
+        .j-item figcaption span:first-child { font-size: 15px; line-height: 18px; }
+        .j-item figcaption span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* lightbox: full-screen sheet, controls at the thumb edge */
+        .j-box { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; }
+        .j-box-bar, .j-box-bar button { font-size: 14px; }
+        .j-box-bar button { display: flex; align-items: center; min-height: 44px; padding: 0 16px; }
+        .j-box-stage { padding: 12px; }
+        .j-box-stage img { max-height: 100%; }
+        .j-box-meta button { min-height: 56px; min-width: 72px; padding: 0 14px; font-size: 16px; }
+        .j-box-info span { font-size: 12px; line-height: 15px; }
+
+        .g-foot-grid { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 20px; }
+        .g-foot-grid a { display: flex; align-items: center; min-height: 40px; }
+      }
+      @media (hover: none) {
+        .xp-mini-nav a:hover:not([aria-current]), .j-filter button:hover:not(.is-active), .j-box button:hover, .g-foot-grid a:hover { background: transparent; color: inherit; }
+        .j-item-btn:hover { background: #222; }
+        .j-item-btn:hover img { transform: none; }
+        .xp-mini-nav a:active, .j-filter button:active, .j-box button:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
+        .xp-site a, .xp-site button, .j-box button { -webkit-tap-highlight-color: transparent; }
       }
     </style>
   </body>

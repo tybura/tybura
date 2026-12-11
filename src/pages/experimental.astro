@@ -268,7 +268,7 @@ const TG_LOGO = `<g fill="currentColor"><rect x="0" y="0" width="485" height="51
 const NAV = [
   { label: "Work", href: "#work" },
   { label: "About", href: "#about" },
-  { label: "Junkyard", href: "#junkyard" },
+  { label: "Junkyard", href: "/experimental/junk" },
   { label: "Contact", href: "mailto:emil@tybura.com" },
 ];
 const baseLeft = contents("l");
@@ -489,7 +489,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
             <div class="g-junk">
               {junkLatest.map((j) => <a class="g-junk-item" href="/experimental/junk"><img src={j.thumb} alt={j.title} loading="lazy" /><span>{j.title}</span></a>)}
             </div>
-            <a class="g-band-title g-band-link" href="/experimental/junk">▶ Military &amp; automotive memorabilia,<br />stickers, maps &amp; obscure junk →</a>
+            <a class="g-band-title g-band-link" href="/experimental/junk">▶ Military &amp; automotive memorabilia, <br />stickers, maps &amp; obscure junk →</a>
           </div>
         </section>
       </main>
@@ -1071,6 +1071,72 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-foot-grid { grid-template-columns: 1fr; }
       }
       body.xp-loading .xp-site > :not(.xp-hero) { visibility: hidden; }
+
+      /* ---------- mobile QA (phones 360–430px): readable type, 44px tap targets, tighter rhythm ---------- */
+      @media (orientation: portrait) {
+        /* 100vh hides the hero bottom under mobile browser toolbars */
+        .xp-hero, .xp-hero .xp-ad { height: 100svh; }
+      }
+      @media (max-width: 640px) {
+        /* hero (same element as the magazine ad, so px floors scale with it in the preloader) */
+        .xp-ad .h-strip { font-size: max(12px, calc(var(--u) * .9)); padding: 6px 0; }
+        .xp-ad .h-nav > a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        .xp-ad .h-card-title, .xp-ad .h-card-foot { font-size: max(16px, calc(var(--u) * 1.9)); }
+        .xp-ad .h-card li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; font-size: 13px; padding: 6px 0; }
+        .xp-ad .h-card li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        /* compact header: smaller logo pays for a 44px nav */
+        .xp-mini { gap: 4px; }
+        .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
+        .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        #work, #about, #junkyard { scroll-margin-top: 92px; }
+
+        /* labels + reading text */
+        .g-idx, .g-label { font-size: 12px; line-height: 14px; }
+        .g-logo-meta, .g-photo figcaption, .g-junk-item { font-size: 12px; line-height: 15px; }
+        .g-bio-story { font-size: 16px; line-height: 22px; letter-spacing: -0.01em; }
+        .g-head h2 { text-wrap: balance; }
+
+        /* project table: 44px rows, columns that never wrap */
+        .g-row { grid-template-columns: minmax(0, 1fr) 48px 116px; font-size: 16px; padding: 13px 0 12px; }
+        .g-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .g-row .g-status { white-space: nowrap; }
+        .g-row i { font-size: 12px; }
+        .g-row-head { font-size: 12px; padding: 8px 0 7px; }
+
+        /* bio lists: whole ruled row is the target */
+        .g-list li { padding: 0; }
+        .g-list li, .g-list a { min-height: 44px; display: flex; align-items: center; }
+
+        /* footer: two columns of ruled 44px links */
+        .g-foot-grid { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 20px; }
+        .g-foot-grid a { display: flex; align-items: center; min-height: 40px; }
+
+        /* rhythm: less empty space between sections */
+        .g-intro { padding: 40px 0 56px; }
+        .g-backers { padding-bottom: 56px; }
+        .g-bio { padding: 56px 0 48px; }
+        .g-photos { margin-bottom: 56px; }
+        .g-band { min-height: 0; gap: 32px; }
+        .g-band-card { gap: 24px; }
+        .g-head { margin-bottom: 24px; }
+        .g-band-junk { min-height: 0; }
+        .g-junk-item:nth-child(n + 5) { display: none; }
+        .g-band-link br { display: none; }
+      }
+      @media (max-width: 1024px) {
+        .g-logo-cell:nth-child(odd), .g-logo-cell:nth-child(odd):hover { padding-left: 0; }
+      }
+      /* touch: no sticky hover fills after a tap */
+      @media (hover: none) {
+        .xp-mini-nav a:hover, .xp-ad .h-nav a:hover, a.g-row:hover:not(.is-wip), .g-list a:hover, .g-foot-grid a:hover, .g-logo-cell:hover { background: transparent; color: inherit; }
+        .g-logo-cell:hover { padding-left: 10px; }
+        .g-logo-cell:first-child:hover { padding-left: 0; }
+        .g-logo-cell:hover .g-logo-mark { transform: none; }
+        .g-junk-item:hover img { background: #222; }
+        .xp-mini-nav a:active, .xp-ad .h-nav a:active, a.g-row:active, .g-list a:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
+        .xp-site a, .xp-site button { -webkit-tap-highlight-color: transparent; }
+      }
     </style>
   </body>
 </html>
