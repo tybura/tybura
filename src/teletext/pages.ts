@@ -180,7 +180,6 @@ const about: PageDef = {
       ["TikTok", "https://www.tiktok.com/@tybura.com"],
       ["X", "https://x.com/tybura"],
       ["Are.na", "https://www.are.na/emil-tybura/channels"],
-      ["Newsletter", "/newsletter"],
       ["Last.fm", "https://www.last.fm/user/tybura"],
     ];
     const linkRows = chunk(links, 2).map(([a, b]) =>

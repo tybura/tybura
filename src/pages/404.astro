@@ -1,0 +1,235 @@
+---
+// 404 (Tybura Garage). Astro emits dist/404.html, which Vercel serves for any missing path.
+// Same header/footer/type as /junk; noindex and kept out of the sitemap (astro.config.mjs).
+import "../styles/global.css";
+
+const lastUpdate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const TG_LOGO = `<g fill="currentColor"><rect x="0" y="0" width="485" height="51"/><circle cx="56" cy="120" r="56"/><rect x="126" y="45" width="233" height="131"/><circle cx="429" cy="120" r="56"/><rect x="497" y="0" width="485" height="51"/><rect x="497" y="0" width="120" height="176"/><rect x="497" y="122" width="485" height="54"/><rect x="863" y="64" width="119" height="112"/><rect x="497" y="45" width="120" height="85"/></g><text x="740" y="100" text-anchor="middle" class="tg-label">Tybura Garage</text>`;
+const NAV = [
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Junkyard", href: "/junk" },
+  { label: "Contact", href: "mailto:emil@tybura.com" },
+];
+const socialLinks = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/tybura/" },
+  { name: "Instagram", url: "https://www.instagram.com/tybura_com" },
+  { name: "TikTok", url: "https://www.tiktok.com/@tybura.com" },
+  { name: "X", url: "https://x.com/tybura" },
+  { name: "Are.na", url: "https://www.are.na/emil-tybura/channels" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <link rel="icon" type="image/svg+xml" href="/experimental/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/experimental/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/experimental/favicon-180.png" />
+    <meta name="theme-color" content="#f4e94f" />
+    <title>404 - Emil Tybura</title>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="624012a1-ebf7-4ac3-ad93-852f63cc5402"></script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7KGSVQG4D8"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-7KGSVQG4D8');
+    </script>
+  </head>
+  <body>
+    <div class="xp-site">
+      <header class="xp-mini">
+        <a href="/" class="xp-mini-logo" aria-label="Tybura Garage"><svg viewBox="0 0 982 176" set:html={TG_LOGO} /></a>
+        <div class="xp-mini-right">
+          <div class="xp-mini-strip"><span>Tybura Garage LLC fixes brands, websites &amp; startups.</span><span>Poznań, PL · <b class="xp-clock">--:--</b></span></div>
+          <nav class="xp-mini-nav">{NAV.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
+        </div>
+      </header>
+
+      <main class="g-main">
+        <section class="nf-head">
+          <div class="g-idx">404 / Not found</div>
+          <h1>Wrong turn.</h1>
+        </section>
+        <section class="nf-band" aria-hidden="true">
+          <div class="nf-scene">
+            <div class="nf-car">
+              <span class="nf-car-ink"></span>
+            </div>
+            <canvas class="nf-smoke" id="nf-smoke" width="240" height="220"></canvas>
+          </div>
+        </section>
+        <section class="nf-body">
+          <p class="nf-text">This road doesn't exist. The garage is this way.</p>
+          <div class="nf-links">
+            <a href="/">▶ Back to the garage</a>
+            <a href="/junk">Junkyard →</a>
+          </div>
+        </section>
+      </main>
+
+      <footer class="g-foot">
+        <div class="g-foot-grid">
+          <div>
+            <p>Tybura Garage LLC</p>
+            <p>Manual &amp; digital services</p>
+            <p>Poznań, PL</p>
+          </div>
+          <div>
+            <p>Open for new collaborations.</p>
+            <p><a href="mailto:emil@tybura.com">emil@tybura.com</a></p>
+          </div>
+          <div>{NAV.map((n) => <p><a href={n.href}>{n.label}</a></p>)}</div>
+          <div>{socialLinks.map((l) => <p><a href={l.url}>{l.name}</a></p>)}</div>
+          <div>
+            <p>Last update: {lastUpdate}</p>
+            <p>Type set: Overused Grotesk, RandomMaerks</p>
+          </div>
+        </div>
+        <svg class="g-foot-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+      </footer>
+    </div>
+
+    <script>
+      const clocks = () => {
+        const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+        document.querySelectorAll(".xp-clock").forEach((c) => (c.textContent = t));
+      };
+      clocks();
+      setInterval(clocks, 10000);
+
+      // smoke: low-res canvas on the XJ pixel grid, puffs rise/grow/fade, drawn with a 4x4 Bayer dither in two tones
+      const cv = document.getElementById("nf-smoke") as HTMLCanvasElement | null;
+      if (cv) {
+        const ctx = cv.getContext("2d")!;
+        const W = cv.width, H = cv.height, OX = 86, OY = 212;
+        const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+        const LIGHT = [22, 22, 22], DIM = [133, 127, 51]; // ink core, olive half-tone on the yellow page
+        type Puff = { x: number; y: number; vx: number; vy: number; r: number; age: number; life: number; d: number };
+        const puffs: Puff[] = [];
+        let t = 0;
+        const emit = () => puffs.push({ x: OX + (Math.random() - 0.5) * 10, y: OY, vx: (Math.random() - 0.2) * 0.35, vy: -(1.5 + Math.random() * 0.5), r: 4 + Math.random() * 3, age: 0, life: 150 + Math.random() * 50, d: 1 + Math.random() * 0.3 });
+        const step = () => {
+          t++;
+          if (t % 5 === 0) emit();
+          for (const p of puffs) {
+            p.age++;
+            p.x += p.vx + Math.sin((p.age + p.life) * 0.05) * 0.2 + 0.22; // slow drift to the right
+            p.y += p.vy;
+            p.vy *= 0.994;
+            p.r += 0.14;
+          }
+          for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].age > puffs[i].life || puffs[i].y + puffs[i].r < 0) puffs.splice(i, 1);
+        };
+        const img = ctx.createImageData(W, H);
+        const draw = () => {
+          const a = img.data;
+          a.fill(0);
+          for (const p of puffs) {
+            const k = p.age / p.life, dens = p.d * Math.pow(1 - k, 0.8) * Math.min(1, p.age / 6);
+            const x0 = Math.max(0, Math.floor(p.x - p.r * 1.6)), x1 = Math.min(W - 1, Math.ceil(p.x + p.r * 1.6));
+            const y0 = Math.max(0, Math.floor(p.y - p.r * 1.6)), y1 = Math.min(H - 1, Math.ceil(p.y + p.r * 1.6));
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+              const dx = x - p.x, dy = y - p.y, v = dens * Math.max(0, Math.min(1, 1.5 - Math.sqrt(dx * dx + dy * dy) / p.r)); // soft-edged disc, so billows read
+              const i = (y * W + x) * 4;
+              a[i + 3] = Math.max(a[i + 3], v * 255); // alpha channel as density buffer (max, so puffs keep their shape)
+            }
+          }
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+            const edge = Math.min(1, x / 18, (W - 1 - x) / 18, y / 30), i = (y * W + x) * 4, v = (a[i + 3] / 255) * edge, th = B[(y & 3) * 4 + (x & 3)];
+            const c = v > th * 0.9 + 0.35 ? LIGHT : v > th * 0.6 ? DIM : null;
+            if (c) { a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; } else a[i + 3] = 0;
+          }
+          ctx.putImageData(img, 0, 0);
+        };
+        for (let i = 0; i < 260; i++) step(); // start with a full plume
+        draw();
+        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          let visible = true, last = 0;
+          new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(cv);
+          const loop = (now: number) => {
+            if (visible && now - last > 70) { last = now; step(); draw(); } // ~14 fps, steps like pixel art
+            requestAnimationFrame(loop);
+          };
+          requestAnimationFrame(loop);
+        }
+      }
+    </script>
+
+    <style is:global>
+      html, body { background: #f4e94f; }
+      .tg-label { font-family: "Overused Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -1.2px; fill: currentColor; }
+      .xp-site { --y: #f4e94f; --ink: #161616; --pad: 12px; color: var(--ink); background: var(--y); letter-spacing: -0.04em; min-height: 100svh; display: flex; flex-direction: column; }
+      .xp-site a { color: inherit; border-bottom: 0; }
+
+      .xp-mini {
+        position: sticky; top: 0; z-index: 100;
+        display: grid; grid-template-columns: 1fr 4fr; gap: 12px; align-items: end;
+        padding: 8px 12px 0; background: var(--y); border-bottom: 1px solid var(--ink);
+      }
+      .xp-mini-logo svg { display: block; width: 100%; max-width: 220px; height: auto; padding-bottom: 8px; }
+      .xp-mini-strip { display: flex; justify-content: space-between; font-size: 11px; padding-bottom: 3px; }
+      .xp-mini-strip b { font-weight: 600; }
+      .xp-mini-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
+      .xp-mini-nav a { font-size: 18px; padding: 5px 6px 7px; border-left: 1px solid; }
+      .xp-mini-nav a:hover { background: var(--ink); color: var(--y); }
+
+      .g-main { padding: 0 var(--pad); flex: 1; }
+      .g-idx { font-size: 11px; line-height: 13px; }
+
+      .nf-head { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 72px 0 0; }
+      .nf-head .g-idx { border-top: 1px solid; padding-top: 6px; align-self: stretch; }
+      .nf-head h1 { grid-column: 2 / 6; border-top: 1px solid; padding-top: 6px; font-size: clamp(38px, 5.2vw, 92px); line-height: .9; letter-spacing: -0.055em; font-weight: 600; }
+      .nf-body { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 16px 0 96px; }
+      .nf-text { grid-column: 2 / 5; font-size: clamp(18px, 1.6vw, 26px); line-height: 1.08; letter-spacing: -0.04em; text-wrap: pretty; }
+      .nf-links { grid-column: 2 / 6; display: flex; gap: 24px; margin-top: 24px; font-size: 18px; }
+      .nf-links a { padding: 5px 6px 7px; margin-left: -6px; }
+      .nf-links a:hover, .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
+
+
+      /* broken-down XJ: 1 unit = 1 pixel of the XJ sprite (2px desktop, 1px phones) */
+      .nf-band { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); margin-top: 8px; color: var(--ink); }
+      .nf-scene { --u: 1px; grid-column: 2 / 6; position: relative; width: calc(328 * var(--u)); height: calc(331 * var(--u)); }
+      .nf-scene img, .nf-scene canvas { image-rendering: pixelated; display: block; }
+      .nf-car { position: absolute; left: 0; top: calc(80 * var(--u)); width: calc(280 * var(--u)); }
+      /* the yellow-on-transparent hero sprite used as a mask, so the car prints in ink; 1:1 pixels, no scaling */
+      .nf-car-ink { display: block; aspect-ratio: 280 / 251; background: currentColor; -webkit-mask: url(/experimental/xj-pixel-y.png) 0 0 / 100% 100% no-repeat; mask: url(/experimental/xj-pixel-y.png) 0 0 / 100% 100% no-repeat; }
+      .nf-smoke { position: absolute; left: calc(88 * var(--u)); top: calc(7 * var(--u)); width: calc(240 * var(--u)); height: calc(220 * var(--u)); }
+      @media (max-width: 1024px) { .nf-band { grid-template-columns: 1fr; } .nf-scene { grid-column: 1; } }
+      @media (max-width: 640px) { .nf-band { margin-top: 0; overflow: hidden; } .nf-scene { --u: 0.65px; } }
+
+      .g-foot { padding: 0 var(--pad) var(--pad); }
+      .g-foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
+      .g-foot-logo { display: block; width: 100%; height: auto; }
+
+      @media (max-width: 1024px) {
+        .nf-head, .nf-body { grid-template-columns: 1fr; row-gap: 16px; }
+        .nf-head h1, .nf-text, .nf-links { grid-column: 1 / -1; }
+        .nf-head h1 { border-top: 0; padding-top: 0; }
+        .g-foot-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+      }
+      @media (max-width: 640px) {
+        .xp-mini { grid-template-columns: 1fr; gap: 4px; }
+        .xp-mini-strip { display: none; }
+        .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
+        .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        .g-idx { font-size: 12px; line-height: 14px; }
+        .nf-head { padding-top: 24px; }
+        .nf-body { padding: 20px 0 56px; }
+        .nf-links { flex-direction: column; gap: 4px; margin-top: 8px; }
+        .nf-links a { display: flex; align-items: center; min-height: 44px; }
+        .g-foot-grid { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 20px; }
+        .g-foot-grid a { display: flex; align-items: center; min-height: 40px; }
+      }
+      @media (hover: none) {
+        .xp-mini-nav a:hover, .nf-links a:hover, .g-foot-grid a:hover { background: transparent; color: inherit; }
+        .xp-mini-nav a:active, .nf-links a:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
+        .xp-site a { -webkit-tap-highlight-color: transparent; }
+      }
+    </style>
+  </body>
+</html>
