@@ -366,33 +366,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
                 <div class="ms-ad ms-donut"><b>Dot's</b><span>Donuts</span><i class="ms-dnut"></i><em>Hot at 5 a.m.</em><small>Dozen 49¢</small></div>
               </div>
               <div class="xp-adslot" id="xp-adslot">
-                <!-- THE AD (also the homepage hero) -->
-                <section class="xp-ad" id="xp-ad">
-                  <svg class="h-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
-                  <div class="h-name">
-                    <h1>Emil Tybura</h1>
-                    <p>Manual &amp; digital services</p>
-                  </div>
-                  <div class="h-strip">
-                    <span>Tybura Garage LLC fixes brands, websites &amp; startups. Art direction, design engineering &amp; creative direction for founders who move fast.</span>
-                    <span>Poznań, PL&nbsp;·&nbsp;<b class="xp-clock">--:--</b></span>
-                  </div>
-                  <nav class="h-nav">
-                    <span class="h-nav-meta">Est. 1997</span>
-                    {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
-                  </nav>
-                  <div class="h-panel">
-                    <img class="h-xj" src="/experimental/xj-pixel-y.png" alt="Jeep Cherokee XJ" />
-                    <div class="h-card">
-                      <div class="h-card-title">Currently</div>
-                      <ul class="h-roles">{roleLinks.map((r) => <li><a href={r.url} target="_blank" rel="noopener"><span>{r.role}</span><span>{r.org}</span><span>↗</span></a></li>)}</ul>
-                      <div class="h-card-foot">▶ No job too small, no deadline too tight</div>
-                    </div>
-                    <div class="h-big">▶ We fix brands, websites<br />&amp; startups. Free estimates.</div>
-                    <a class="h-cta" href="mailto:emil@tybura.com">Book a slot →</a>
-                  </div>
-                  <div class="ad-print" id="xp-ad-print"></div>
-                </section>
+                <!-- THE AD lives in the hero in the HTML (crawlers, no-JS); the intro script moves it in here -->
               </div>
               <div class="folio"><span>{ISSUE}</span><span>{MAG}</span><span>{finalRightNo}</span></div>
             </div>
@@ -422,7 +396,34 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
           <nav class="xp-mini-nav">{NAV.map((n) => <a href={n.href}>{n.label}</a>)}</nav>
         </div>
       </header>
-      <div class="xp-hero" id="xp-hero"></div>
+      <div class="xp-hero" id="xp-hero">
+        <section class="xp-ad" id="xp-ad">
+          <svg class="h-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+          <div class="h-name">
+            <h1>Emil Tybura</h1>
+            <p>Manual &amp; digital services</p>
+          </div>
+          <div class="h-strip">
+            <span>Tybura Garage LLC fixes brands, websites &amp; startups. Art direction, design engineering &amp; creative direction for founders who move fast.</span>
+            <span>Poznań, PL&nbsp;·&nbsp;<b class="xp-clock">--:--</b></span>
+          </div>
+          <nav class="h-nav">
+            <span class="h-nav-meta">Est. 1997</span>
+            {NAV.map((n) => <a href={n.href}>{n.label}</a>)}
+          </nav>
+          <div class="h-panel">
+            <img class="h-xj" src="/experimental/xj-pixel-y.png" alt="Jeep Cherokee XJ" />
+            <div class="h-card">
+              <div class="h-card-title">Currently</div>
+              <ul class="h-roles">{roleLinks.map((r) => <li><a href={r.url} target="_blank" rel="noopener"><span>{r.role}</span><span>{r.org}</span><span>↗</span></a></li>)}</ul>
+              <div class="h-card-foot">▶ No job too small, no deadline too tight</div>
+            </div>
+            <div class="h-big">▶ We fix brands, websites<br />&amp; startups. Free estimates.</div>
+            <a class="h-cta" href="mailto:emil@tybura.com">Book a slot →</a>
+          </div>
+          <div class="ad-print" id="xp-ad-print"></div>
+        </section>
+      </div>
       <main class="g-main" style={`--cols:${backers.length ? backers.length + 1 : 5}`}>
         <!-- 01 Intro -->
         <section class="g-intro" id="about">
@@ -750,13 +751,20 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       const mini = document.getElementById("xp-mini")!;
       addEventListener("scroll", () => mini.classList.toggle("is-on", body.classList.contains("xp-done") && scrollY > innerHeight * 0.55), { passive: true });
 
-      if (skipPre && !params.has("speed") && !params.has("replay")) skipIntro();
-      else run();
+      // Crawlers, headless renderers and reduced-motion users get the page straight away.
+      const bot = navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|inspectiontool|headless|preview/i.test(navigator.userAgent);
+      const force = params.has("speed") || params.has("replay");
+      if (!force && (skipPre || bot || reduce)) skipIntro();
+      else {
+        slot.appendChild(ad);
+        run().catch(skipIntro);
+      }
     </script>
 
     <style is:global>
       /* ---------- base / stage ---------- */
-      body.xp-loading { overflow: hidden; height: 100svh; }
+      html:not(.xp-js) .xp-stage { display: none; }
+      .xp-js body.xp-loading { overflow: hidden; height: 100svh; }
       .xp-stage {
         position: fixed; inset: 0; z-index: 50; overflow: hidden; cursor: pointer;
         background: radial-gradient(ellipse at 50% 45%, #1c1c1c 0%, #070707 75%);
@@ -1129,7 +1137,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-junk { grid-template-columns: repeat(2, 1fr); }
         .g-foot-grid { grid-template-columns: 1fr; }
       }
-      body.xp-loading .xp-site > :not(.xp-hero) { visibility: hidden; }
+      .xp-js body.xp-loading .xp-site > :not(.xp-hero) { visibility: hidden; }
 
       /* ---------- mobile QA (phones 360–430px): readable type, 44px tap targets, tighter rhythm ---------- */
       @media (orientation: portrait) {
