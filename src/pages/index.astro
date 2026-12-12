@@ -236,6 +236,19 @@ const wip = allProjects.filter((p) => p.status === "WIP").slice(0, 3);
 const garageNow = (wip.length ? wip : allProjects.slice(0, 3)).map((p) => ({ name: p.name, type: p.type, year: p.year }));
 const delivered = allProjects.filter((p) => p.status === "LIVE").length;
 // current roles (same links as the production Hero)
+// FAQ draft. [brackets] = text Emil still has to write (rendered with a dashed outline).
+// Only answers without placeholders go into the FAQPage JSON-LD, so the two never drift.
+const faq = [
+  { q: "Who do you work with?", a: "Mostly US startups and scale-ups backed by YC, a16z, Sequoia and hf0. 100+ brands so far." },
+  { q: "What do you build with?", a: "Webflow, Framer, Astro and Next.js. The tool follows the team: something your marketers can edit, or custom code when the site needs it." },
+  { q: "How fast can you ship?", a: "[Emil: typical timeline, e.g. a launch site in X weeks]" },
+  { q: "You're in Poland, we're in the US. Does that work?", a: "99% of my work is for US teams. [Emil: overlap hours / how calls work]" },
+  { q: "How do we start?", a: "Email emil@tybura.com with what you're building and when you need it. [Emil: next step, e.g. intro call]" },
+  { q: "What does it cost?", a: "Every job is quoted after a short call, based on scope and timeline. Free estimates." },
+];
+const faqHtml = (t: string) =>
+  t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/\[([^\]]+)\]/g, '<span class="todo">[$1]</span>');
+const faqLd = faq.filter((f) => !/\[/.test(f.a));
 const services = [
   { job: "Websites & landing pages", text: "Design and build in Webflow, Framer, Astro and Next.js", tag: "Body & paint" },
   { job: "Brand identity", text: "Logos, type and art direction", tag: "Custom work" },
@@ -353,7 +366,14 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
           knowsAbout: ["Web design", "Design engineering", "Webflow", "Framer", "Astro", "Next.js", "Art direction", "Creative direction", "Branding", "Brand identity", "Startup websites", "Landing pages", "UI design"],
           address: { "@type": "PostalAddress", addressLocality: "Poznań", addressCountry: "PL" },
           sameAs: ["https://www.linkedin.com/in/tybura/", "https://github.com/tybura", "https://www.behance.net/tybura", "https://webflow.com/@tybura", "https://www.are.na/emil-tybura", "https://www.instagram.com/tybura_com", "https://x.com/tybura"]
-        }
+        },
+        ...(faqLd.length ? [{
+          "@type": "FAQPage",
+          "@id": "https://www.tybura.com/#faq",
+          url: "https://www.tybura.com/#faq",
+          isPartOf: { "@id": "https://www.tybura.com/#website" },
+          mainEntity: faqLd.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+        }] : [])
       ]
     })} />
     <link rel="canonical" href="https://www.tybura.com/" />
@@ -565,7 +585,17 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
           }
         </section>
 
-        <!-- 05 Junkyard -->
+        <!-- 05 FAQ -->
+        <section class="g-svc g-faq" id="faq">
+          <h2 class="g-idx">05 / FAQ</h2>
+          <ul class="g-svc-list">
+            {faq.map((f) => (
+              <li class="g-svc-row"><h3 class="g-svc-name">{f.q}</h3><p class="g-svc-text g-faq-a" set:html={faqHtml(f.a)} /></li>
+            ))}
+          </ul>
+        </section>
+
+        <!-- 06 Junkyard -->
         <section class="g-block" id="junkyard">
           <div class="g-band g-band-junk">
             <div class="g-band-card">
@@ -1117,7 +1147,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .g-new { display: inline-block; margin-left: 8px; font-size: 11px; line-height: 1; font-weight: 600; padding: 3px 4px 2px; background: var(--ink); color: var(--y); vertical-align: 3px; }
       a.g-row:hover .g-new { background: var(--y); color: var(--ink); }
       .g-block { margin-bottom: var(--pad); }
-      #work, #about, #junkyard { scroll-margin-top: 64px; }
+      #work, #about, #junkyard, #faq { scroll-margin-top: 64px; }
       html { scroll-behavior: smooth; }
       .g-band { position: relative; background: var(--ink); color: var(--y); padding: var(--pad); min-height: 38vh; display: flex; flex-direction: column; justify-content: space-between; gap: 48px; }
       .g-band-card { align-self: flex-start; width: min(480px, 100%); background: var(--y); color: var(--ink); padding: 12px; display: flex; flex-direction: column; gap: 56px; font-size: 22px; line-height: 1; }
@@ -1209,7 +1239,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .xp-mini { gap: 4px; }
         .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
         .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
-        #work, #about, #junkyard { scroll-margin-top: 92px; }
+        #work, #about, #junkyard, #faq { scroll-margin-top: 92px; }
 
         /* labels + reading text */
         .g-idx, .g-label { font-size: 12px; line-height: 14px; }
@@ -1279,6 +1309,13 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-svc-name { grid-column: 1; grid-row: 1; }
         .g-svc-tag { grid-column: 2; grid-row: 1; }
         .g-svc-text { grid-column: 1 / -1; grid-row: 2; padding-right: 0; }
+      }
+      /* ---------- FAQ: same frame as services, answer at 15px ---------- */
+      .g-faq .g-faq-a { grid-column: 3 / 5; padding-right: 0; font-size: 15px; line-height: 18px; letter-spacing: -0.03em; }
+      .g-faq .todo { border: 1px dashed currentColor; padding: 0 2px; background: rgba(22, 22, 22, .07); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+      @media (max-width: 640px) {
+        .g-faq .g-svc-row { grid-template-columns: 1fr; }
+        .g-faq .g-faq-a { grid-column: 1; }
       }
     </style>
   </body>
