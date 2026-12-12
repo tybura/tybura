@@ -4,5 +4,17 @@
       "maxDuration": 60,
       "memory": 1024
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/experimental",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/experimental/junk",
+      "destination": "/junk",
+      "permanent": true
+    }
+  ]
 }

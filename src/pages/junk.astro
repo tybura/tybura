@@ -1,470 +1,365 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import Navbar from "../components/Navbar.astro";
-import Footer from "../components/Footer.astro";
+// JUNKYARD (Tybura Garage), served at /junk. /experimental/junk 301-redirects here (vercel.json).
+// (yellow/black, thin rules, 5-col grid, compact header, Shop radio footer).
+import "../styles/global.css";
 import { getCollection } from "astro:content";
+import ShopRadio from "../components/garage/ShopRadio.astro";
 
-const items = (await getCollection("junk")).sort(
-  (a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime()
-);
-
+const items = (await getCollection("junk")).sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
 const categories = [...new Set(items.map((i) => i.data.category).filter(Boolean))].sort() as string[];
-
+const counts = Object.fromEntries(categories.map((c) => [c, items.filter((i) => i.data.category === c).length]));
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const pad = (n: number) => String(n).padStart(2, "0");
 const fmt = (iso: string) => {
   const d = new Date(iso);
-  return `${pad(d.getUTCDate())}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCFullYear() % 100)}`;
+  return `${pad(d.getUTCDate())}.${pad(d.getUTCMonth() + 1)}.${pad(d.getUTCFullYear() % 100)}`;
 };
+const lastUpdate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+const TG_LOGO = `<g fill="currentColor"><rect x="0" y="0" width="485" height="51"/><circle cx="56" cy="120" r="56"/><rect x="126" y="45" width="233" height="131"/><circle cx="429" cy="120" r="56"/><rect x="497" y="0" width="485" height="51"/><rect x="497" y="0" width="120" height="176"/><rect x="497" y="122" width="485" height="54"/><rect x="863" y="64" width="119" height="112"/><rect x="497" y="45" width="120" height="85"/></g><text x="740" y="100" text-anchor="middle" class="tg-label">Tybura Garage</text>`;
+const NAV = [
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Junkyard", href: "/junk", current: true },
+  { label: "Contact", href: "mailto:emil@tybura.com" },
+];
+const socialLinks = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/tybura/" },
+  { name: "Instagram", url: "https://www.instagram.com/tybura_com" },
+  { name: "TikTok", url: "https://www.tiktok.com/@tybura.com" },
+  { name: "X", url: "https://x.com/tybura" },
+  { name: "Are.na", url: "https://www.are.na/emil-tybura/channels" },
+];
 ---
 
-<Layout title="tybura® - junkyard">
-  <Navbar />
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="canonical" href="https://www.tybura.com/junk" />
+    <meta property="og:url" content="https://www.tybura.com/junk" />
+    <link rel="icon" type="image/svg+xml" href="/experimental/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/experimental/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/experimental/favicon-180.png" />
+    <meta name="theme-color" content="#f4e94f" />
+    <title>tybura® · junkyard</title>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="624012a1-ebf7-4ac3-ad93-852f63cc5402"></script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7KGSVQG4D8"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-7KGSVQG4D8');
+    </script>
+  </head>
+  <body>
+    <div class="xp-site">
+      <header class="xp-mini">
+        <a href="/" class="xp-mini-logo" aria-label="Tybura Garage"><svg viewBox="0 0 982 176" set:html={TG_LOGO} /></a>
+        <div class="xp-mini-right">
+          <div class="xp-mini-strip"><span>Tybura Garage LLC fixes brands, websites &amp; startups.</span><span>Poznań, PL · <b class="xp-clock">--:--</b></span></div>
+          <nav class="xp-mini-nav">{NAV.map((n) => <a href={n.href} aria-current={n.current ? "page" : undefined}>{n.label}</a>)}</nav>
+        </div>
+      </header>
 
-  <main class="main-wrapper">
-    <header class="junk-header">
-      <p>Junkyard is an online album of interesting objects I own or just noticed somewhere.</p>
-      <div class="junk-header-right">
-        <div class="junk-filter" id="junk-filter">
-          <button class="filter-toggle" id="filter-toggle" aria-haspopup="listbox" aria-expanded="false">
-            All categories
-          </button>
-          <div class="filter-menu" id="filter-menu" role="listbox" hidden>
-            <button class="filter-option is-active" data-value="">All categories</button>
-            {categories.map((c) => (
-              <button class="filter-option" data-value={c}>
-                {c.charAt(0).toUpperCase() + c.slice(1)}
-              </button>
-            ))}
+      <main class="g-main j-main">
+        <section class="g-head j-head">
+          <div class="g-idx">05 / Junkyard</div>
+          <h1>Flyers, prints, stamps, stickers, obscurities and memorabilia.</h1>
+        </section>
+
+        <section class="j-intro">
+          <p class="g-idx">Album</p>
+          <p class="j-intro-text">An online album of weird little things I own or just noticed somewhere: flyers, prints, stamps, stickers and objects. Sent from my iPhone.</p>
+          <p class="g-idx j-count"><span id="j-count">{items.length}</span> pieces catalogued</p>
+        </section>
+
+        <nav class="j-filter" id="j-filter" aria-label="Categories">
+          <button class="is-active" data-value="" aria-pressed="true"><span>All</span><i>{items.length}</i></button>
+          {categories.map((c) => <button data-value={c} aria-pressed="false"><span>{cap(c)}</span><i>{counts[c]}</i></button>)}
+        </nav>
+
+        <section class="j-band">
+          {items.length === 0 ? (
+            <p class="j-empty">Nothing here yet.</p>
+          ) : (
+            <div class="j-grid">
+              {items.map((item, i) => (
+                <figure class="j-item" data-category={item.data.category}>
+                  <button class="j-item-btn" data-full={item.data.image} data-title={item.data.title} data-location={item.data.location} data-date={fmt(item.data.date)} data-category={item.data.category ? cap(item.data.category) : ""} aria-label={item.data.title || "View item"}>
+                    <img src={item.data.thumb} width={item.data.width} height={item.data.height} alt={item.data.title || "Object"} loading={i < 12 ? "eager" : "lazy"} decoding="async" />
+                  </button>
+                  <figcaption>
+                    <span>{item.data.title || "Untitled"}</span>
+                    <span>{item.data.category ? cap(item.data.category) : "—"}</span>
+                    <span>{fmt(item.data.date)}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+
+      <footer class="g-foot">
+        <ShopRadio />
+        <div class="g-foot-grid">
+          <div>
+            <p>Tybura Garage LLC</p>
+            <p>Manual &amp; digital services</p>
+            <p>Poznań, PL</p>
+          </div>
+          <div>
+            <p>Open for new collaborations.</p>
+            <p><a href="mailto:emil@tybura.com">emil@tybura.com</a></p>
+          </div>
+          <div>{NAV.map((n) => <p><a href={n.href}>{n.label}</a></p>)}</div>
+          <div>{socialLinks.map((l) => <p><a href={l.url}>{l.name}</a></p>)}</div>
+          <div>
+            <p>Last update: {lastUpdate}</p>
+            <p>Type set: Overused Grotesk, RandomMaerks</p>
           </div>
         </div>
-        <p class="junk-count">{items.length} item{items.length === 1 ? "" : "s"}</p>
-      </div>
-    </header>
-
-    <section class="junk-grid">
-      {
-        items.length === 0 ? (
-          <p class="junk-empty">Nothing here yet.</p>
-        ) : (
-          items.map((item) => (
-            <figure class="item" data-category={item.data.category}>
-              <button
-                class="item-btn"
-                data-full={item.data.image}
-                data-title={item.data.title}
-                data-location={item.data.location}
-                aria-label={item.data.title || "View item"}
-              >
-                <img
-                  src={item.data.thumb}
-                  width={item.data.width}
-                  height={item.data.height}
-                  alt={item.data.title || "Object"}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </button>
-              <figcaption class="item-meta">
-                <span>{item.data.title || "Untitled"}</span>
-                <span>{fmt(item.data.date)}</span>
-              </figcaption>
-            </figure>
-          ))
-        )
-      }
-    </section>
-  </main>
-
-  <Footer />
-
-  <dialog id="lightbox">
-    <button id="lightbox-close" aria-label="Close">Close</button>
-    <img id="lightbox-img" src="" alt="" />
-    <div class="lightbox-nav">
-      <button id="lightbox-prev" aria-label="Previous item">&larr; Prev</button>
-      <div class="lightbox-meta">
-        <p id="lightbox-title"></p>
-        <p id="lightbox-loc" hidden></p>
-      </div>
-      <button id="lightbox-next" aria-label="Next item">Next &rarr;</button>
+        <svg class="g-foot-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+      </footer>
     </div>
-  </dialog>
-</Layout>
 
-<script>
-  const lightbox = document.getElementById("lightbox") as HTMLDialogElement;
-  const lightboxImg = document.getElementById("lightbox-img") as HTMLImageElement;
-  const lightboxTitle = document.getElementById("lightbox-title")!;
+    <dialog id="j-box" class="j-box">
+      <div class="j-box-bar">
+        <span id="j-box-idx"></span>
+        <button id="j-box-close">Close ✕</button>
+      </div>
+      <div class="j-box-stage"><img id="j-box-img" src="" alt="" /></div>
+      <div class="j-box-meta">
+        <button id="j-box-prev">← Prev</button>
+        <div class="j-box-info">
+          <b id="j-box-title"></b>
+          <span id="j-box-sub"></span>
+        </div>
+        <button id="j-box-next">Next →</button>
+      </div>
+    </dialog>
 
-  let buttons = [...document.querySelectorAll<HTMLButtonElement>(".item-btn")];
-  let current = 0;
-  const loaded = new Set<string>();
-
-  function preload(index: number) {
-    const src = buttons[(index + buttons.length) % buttons.length].dataset.full || "";
-    if (loaded.has(src)) return;
-    const img = new Image();
-    img.onload = () => loaded.add(src);
-    img.src = src;
-  }
-
-  function show(index: number) {
-    current = (index + buttons.length) % buttons.length;
-    const btn = buttons[current];
-    const full = btn.dataset.full || "";
-    lightboxTitle.textContent = btn.dataset.title || "";
-    const loc = document.getElementById("lightbox-loc")!;
-    loc.textContent = btn.dataset.location ? `📍 ${btn.dataset.location}` : "";
-    loc.hidden = !btn.dataset.location;
-
-    if (loaded.has(full)) {
-      lightboxImg.src = full;
-    } else {
-      // show the cached grid thumbnail immediately, swap in the full-size
-      // image once it has downloaded (unless the user has moved on)
-      lightboxImg.src = btn.querySelector("img")!.currentSrc || full;
-      const hi = new Image();
-      hi.onload = () => {
-        loaded.add(full);
-        if (buttons[current] === btn) lightboxImg.src = full;
+    <script>
+      // clock
+      const clocks = () => {
+        const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+        document.querySelectorAll(".xp-clock").forEach((c) => (c.textContent = t));
       };
-      hi.src = full;
-    }
-    preload(current + 1);
-    preload(current - 1);
-  }
+      clocks();
+      setInterval(clocks, 10000);
 
-  buttons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      show(buttons.indexOf(btn));
-      lightbox.showModal();
-    });
-  });
-
-  // --- category filter ---
-  const grid = document.querySelector(".junk-grid")!;
-  const figs = [...grid.querySelectorAll<HTMLElement>(".item")];
-  const countEl = document.querySelector(".junk-count")!;
-  const totalLabel = countEl.textContent;
-
-  const filterWrap = document.getElementById("junk-filter")!;
-  const filterToggle = document.getElementById("filter-toggle")!;
-  const filterMenu = document.getElementById("filter-menu")!;
-
-  function setMenuOpen(open: boolean) {
-    filterMenu.hidden = !open;
-    filterToggle.setAttribute("aria-expanded", String(open));
-  }
-
-  filterToggle.addEventListener("click", () => setMenuOpen(filterMenu.hidden));
-  document.addEventListener("click", (e) => {
-    if (!filterWrap.contains(e.target as Node)) setMenuOpen(false);
-  });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !lightbox.open) setMenuOpen(false);
-  });
-
-  filterMenu.querySelectorAll<HTMLButtonElement>(".filter-option").forEach((opt) => {
-    opt.addEventListener("click", () => {
-      const cat = opt.dataset.value || "";
-      filterToggle.textContent = opt.textContent!.trim();
-      filterMenu.querySelectorAll(".filter-option").forEach((o) => o.classList.toggle("is-active", o === opt));
-      setMenuOpen(false);
-
-      let visible = 0;
-      figs.forEach((f) => {
-        const showIt = !cat || f.dataset.category === cat;
-        f.style.display = showIt ? "" : "none";
-        if (showIt) visible++;
-      });
-      buttons = figs.filter((f) => f.style.display !== "none").map((f) => f.querySelector<HTMLButtonElement>(".item-btn")!);
-      countEl.textContent = cat ? `${visible} item${visible === 1 ? "" : "s"}` : totalLabel;
-    });
-  });
-
-  document.getElementById("lightbox-prev")!.addEventListener("click", () => show(current - 1));
-  document.getElementById("lightbox-next")!.addEventListener("click", () => show(current + 1));
-  document.getElementById("lightbox-close")!.addEventListener("click", () => lightbox.close());
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox) lightbox.close();
-  });
-  // Chrome restores focus (with a visible ring) to the grid button on close.
-  lightbox.addEventListener("close", () => (document.activeElement as HTMLElement)?.blur());
-
-  window.addEventListener("keydown", (e) => {
-    if (!lightbox.open) return;
-    if (e.key === "ArrowLeft") show(current - 1);
-    if (e.key === "ArrowRight") show(current + 1);
-  });
-
-  // fade items in as they enter the viewport
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          observer.unobserve(entry.target);
+      // lightbox
+      const box = document.getElementById("j-box") as HTMLDialogElement;
+      const img = document.getElementById("j-box-img") as HTMLImageElement;
+      const figs = [...document.querySelectorAll<HTMLElement>(".j-item")];
+      let buttons = figs.map((f) => f.querySelector<HTMLButtonElement>(".j-item-btn")!);
+      let current = 0;
+      const loaded = new Set<string>();
+      const preload = (i: number) => {
+        const src = buttons[(i + buttons.length) % buttons.length]?.dataset.full;
+        if (!src || loaded.has(src)) return;
+        const im = new Image();
+        im.onload = () => loaded.add(src);
+        im.src = src;
+      };
+      function show(i: number) {
+        current = (i + buttons.length) % buttons.length;
+        const b = buttons[current];
+        const full = b.dataset.full || "";
+        document.getElementById("j-box-title")!.textContent = b.dataset.title || "Untitled";
+        document.getElementById("j-box-sub")!.textContent = [b.dataset.category, b.dataset.location, b.dataset.date].filter(Boolean).join(" · ");
+        document.getElementById("j-box-idx")!.textContent = `${String(current + 1).padStart(2, "0")} / ${String(buttons.length).padStart(2, "0")}`;
+        img.alt = b.dataset.title || "Object";
+        if (loaded.has(full)) img.src = full;
+        else {
+          img.src = b.querySelector("img")!.currentSrc || full;
+          const hi = new Image();
+          hi.onload = () => {
+            loaded.add(full);
+            if (buttons[current] === b) img.src = full;
+          };
+          hi.src = full;
         }
+        preload(current + 1);
+        preload(current - 1);
       }
-    },
-    { rootMargin: "80px" }
-  );
-  document.querySelectorAll(".item").forEach((el) => observer.observe(el));
-</script>
+      buttons.forEach((b) =>
+        b.addEventListener("click", () => {
+          show(buttons.indexOf(b));
+          box.showModal();
+        }),
+      );
+      document.getElementById("j-box-prev")!.addEventListener("click", () => show(current - 1));
+      document.getElementById("j-box-next")!.addEventListener("click", () => show(current + 1));
+      document.getElementById("j-box-close")!.addEventListener("click", () => box.close());
+      box.addEventListener("click", (e) => e.target === box && box.close());
+      box.addEventListener("close", () => (document.activeElement as HTMLElement)?.blur());
+      addEventListener("keydown", (e) => {
+        if (!box.open) return;
+        if (e.key === "ArrowLeft") show(current - 1);
+        if (e.key === "ArrowRight") show(current + 1);
+      });
 
-<style is:global>
-  /* /junk keeps the homepage system but flips the palette to white/black */
-  :root {
-    --color-bg: #ffffff;
-    --color-text: #111111;
-    --color-accent: #111111;
-  }
-</style>
+      // category filter
+      const count = document.getElementById("j-count")!;
+      document.querySelectorAll<HTMLButtonElement>("#j-filter button").forEach((btn, _, all) =>
+        btn.addEventListener("click", () => {
+          const cat = btn.dataset.value || "";
+          all.forEach((o) => {
+            o.classList.toggle("is-active", o === btn);
+            o.setAttribute("aria-pressed", String(o === btn));
+          });
+          let n = 0;
+          figs.forEach((f) => {
+            const on = !cat || f.dataset.category === cat;
+            f.hidden = !on;
+            if (on) n++;
+          });
+          buttons = figs.filter((f) => !f.hidden).map((f) => f.querySelector<HTMLButtonElement>(".j-item-btn")!);
+          count.textContent = String(n);
+        }),
+      );
+    </script>
 
-<style>
-  .main-wrapper {
-    display: flex;
-    flex-direction: column;
-    padding: calc(38px + var(--content-padding)) var(--content-padding) var(--content-padding);
-    width: 100%;
-    min-height: calc(100vh - 60px);
-  }
+    <style is:global>
+      html, body { background: #f4e94f; }
+      .tg-label { font-family: "Overused Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -1.2px; fill: currentColor; }
+      .xp-site { --y: #f4e94f; --ink: #161616; --pad: 12px; color: var(--ink); background: var(--y); letter-spacing: -0.04em; }
+      .xp-site a { color: inherit; border-bottom: 0; }
+      .xp-site button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: left; }
+      .xp-site button:focus:not(:focus-visible) { outline: none; }
+      .xp-site button:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
 
-  .junk-header {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--gap);
-    padding-bottom: var(--gap);
-  }
+      /* compact header (always on here) */
+      .xp-mini {
+        position: sticky; top: 0; z-index: 100;
+        display: grid; grid-template-columns: 1fr 4fr; gap: 12px; align-items: end;
+        padding: 8px 12px 0; background: var(--y); border-bottom: 1px solid var(--ink);
+      }
+      .xp-mini-logo svg { display: block; width: 100%; max-width: 220px; height: auto; padding-bottom: 8px; }
+      .xp-mini-strip { display: flex; justify-content: space-between; font-size: 11px; padding-bottom: 3px; }
+      .xp-mini-strip b { font-weight: 600; }
+      .xp-mini-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
+      .xp-mini-nav a { font-size: 18px; padding: 5px 6px 7px; border-left: 1px solid; }
+      .xp-mini-nav a:hover, .xp-mini-nav a[aria-current] { background: var(--ink); color: var(--y); }
+      html:has(.j-box[open]) { overflow: hidden; }
 
-  /* no focus ring on mouse/touch interaction; keep a subtle one for keyboard */
-  button:focus:not(:focus-visible),
-  select:focus:not(:focus-visible) {
-    outline: none;
-  }
+      .g-main { padding: 0 var(--pad); }
+      .g-idx { font-size: 11px; line-height: 13px; }
 
-  button:focus-visible {
-    outline: 1px solid var(--color-text);
-    outline-offset: 2px;
-  }
+      .j-head { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 72px 0 0; }
+      .j-head .g-idx { border-top: 1px solid; padding-top: 6px; align-self: stretch; }
+      .j-head h1 { grid-column: 2 / 6; border-top: 1px solid; padding-top: 6px; font-size: clamp(38px, 5.2vw, 92px); line-height: .9; letter-spacing: -0.055em; font-weight: 600; text-wrap: balance; }
 
-  .junk-header-right {
-    display: flex;
-    align-items: baseline;
-    gap: calc(var(--gap) * 2);
-    flex-shrink: 0;
-  }
+      .j-intro { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 40px 0 56px; }
+      .j-intro-text { grid-column: 2 / 5; font-size: clamp(18px, 1.6vw, 26px); line-height: 1.08; letter-spacing: -0.04em; text-wrap: pretty; }
+      .j-count { text-align: right; }
 
-  .junk-count {
-    opacity: 0.5;
-  }
+      .j-filter { display: flex; flex-wrap: wrap; border-top: 1px solid; border-bottom: 1px solid; }
+      .j-filter button { display: inline-flex; align-items: baseline; gap: 8px; font-size: 18px; line-height: 1; padding: 7px 12px 8px; border-right: 1px solid; }
+      .j-filter button:first-child { padding-left: 0; }
+      .j-filter button i { font-style: normal; font-size: 11px; opacity: .6; }
+      .j-filter button:hover, .j-filter button.is-active { background: var(--ink); color: var(--y); padding-left: 12px; }
 
-  .junk-filter {
-    position: relative;
-  }
+      .j-band { background: var(--ink); color: var(--y); padding: var(--pad); margin: var(--pad) 0 0; min-height: 60vh; }
+      .j-empty { font-size: 22px; }
+      .j-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 28px var(--pad); }
+      .j-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .j-item[hidden] { display: none; }
+      .j-item-btn { display: block; width: 100%; aspect-ratio: 1; background: #222; padding: 10%; transition: background .15s; }
+      .j-item-btn img { width: 100%; height: 100%; object-fit: contain; transition: transform .25s ease; }
+      .j-item-btn:hover { background: var(--y); }
+      .j-item-btn:hover img { transform: scale(1.04); }
+      .j-item figcaption { display: grid; grid-template-columns: 1fr auto; column-gap: 8px; font-size: 11px; line-height: 13px; border-top: 1px solid; padding-top: 5px; }
+      .j-item figcaption span:first-child { grid-column: 1 / -1; font-size: 14px; line-height: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .j-item figcaption span:nth-child(2) { opacity: .6; }
+      .j-item figcaption span:last-child { opacity: .6; text-align: right; font-variant-numeric: tabular-nums; }
 
-  .filter-toggle {
-    border: 0;
-    border-bottom: 1px solid var(--color-text);
-    background: none;
-    font: inherit;
-    letter-spacing: inherit;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: 0 14px 1px 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23111'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right center;
-    white-space: nowrap;
-  }
+      /* lightbox */
+      .j-box { --y: #f4e94f; --ink: #161616; margin: auto; width: min(92vw, 980px); max-height: 92vh; padding: 0; border: 1px solid var(--ink); background: var(--y); color: var(--ink); font-family: var(--font-family); font-weight: 600; letter-spacing: -0.04em; display: none; flex-direction: column; }
+      .j-box[open] { display: flex; }
+      .j-box::backdrop { background: rgba(22, 22, 22, .88); }
+      .j-box button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 8px 12px; }
+      .j-box button:hover { background: var(--ink); color: var(--y); }
+      .j-box button:focus:not(:focus-visible) { outline: none; }
+      .j-box-bar { display: flex; justify-content: space-between; align-items: center; font-size: 11px; border-bottom: 1px solid; padding-left: 12px; }
+      .j-box-bar button { border-left: 1px solid; font-size: 11px; }
+      .j-box-stage { background: var(--ink); display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 0; flex: 1; }
+      .j-box-stage img { max-width: 100%; max-height: 66vh; width: auto; height: auto; display: block; }
+      .j-box-meta { display: grid; grid-template-columns: auto 1fr auto; align-items: stretch; border-top: 1px solid; }
+      .j-box-meta button { font-size: 18px; }
+      .j-box-meta button:first-child { border-right: 1px solid; }
+      .j-box-meta button:last-child { border-left: 1px solid; }
+      .j-box-info { display: flex; flex-direction: column; justify-content: center; padding: 8px 12px; min-width: 0; }
+      .j-box-info b { font-size: 18px; line-height: 1.1; font-weight: 600; }
+      .j-box-info span { font-size: 11px; line-height: 13px; opacity: .6; }
 
-  .filter-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    min-width: 100%;
-    background: var(--color-bg);
-    border: 1px solid var(--color-text);
-    z-index: 10;
-    display: flex;
-    flex-direction: column;
-  }
+      /* footer */
+      .g-foot { padding: 0 var(--pad) var(--pad); }
+      .g-foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
+      .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
+      .g-foot-logo { display: block; width: 100%; height: auto; }
 
-  .filter-menu[hidden] {
-    display: none;
-  }
+      @media (max-width: 1024px) {
+        .j-grid { grid-template-columns: repeat(4, 1fr); }
+        .j-head, .j-intro { grid-template-columns: 1fr; row-gap: 16px; }
+        .j-head h1, .j-intro-text { grid-column: 1 / -1; }
+        .j-head h1 { border-top: 0; padding-top: 0; }
+        .j-count { text-align: left; }
+        .g-foot-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+      }
+      @media (max-width: 640px) {
+        .xp-mini { grid-template-columns: 1fr; }
+        .xp-mini-strip { display: none; }
+        .xp-mini-nav a { font-size: 14px; }
+        .j-head { padding-top: 40px; }
+        .j-grid { grid-template-columns: repeat(2, 1fr); }
+        .j-filter button { font-size: 14px; }
+        .g-foot-grid { grid-template-columns: 1fr; }
+        .j-box-meta button { font-size: 14px; padding: 8px; }
+      }
 
-  .filter-option {
-    border: 0;
-    background: none;
-    font: inherit;
-    letter-spacing: inherit;
-    color: var(--color-text);
-    cursor: pointer;
-    text-align: left;
-    padding: 6px 10px;
-    white-space: nowrap;
-  }
+      /* ---------- mobile QA (phones 360–430px) ---------- */
+      @media (max-width: 640px) {
+        .xp-mini { gap: 4px; }
+        .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
+        .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        .g-idx { font-size: 12px; line-height: 14px; }
+        .j-head { padding-top: 24px; }
+        .j-intro { padding: 20px 0 32px; }
 
-  .filter-option:hover,
-  .filter-option.is-active {
-    background: var(--color-text);
-    color: var(--color-bg);
-  }
+        /* filter: ruled 3-col table of 44px cells */
+        .j-filter { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 0; }
+        .j-filter button, .j-filter button:first-child, .j-filter button:hover, .j-filter button.is-active { justify-content: space-between; align-items: center; min-height: 44px; padding: 0 10px; font-size: 15px; border-right: 1px solid; border-bottom: 1px solid; }
+        .j-filter button:nth-child(3n) { border-right: 0; }
+        .j-filter button i { font-size: 12px; }
 
-  .junk-grid {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: calc(var(--gap) * 4) var(--gap);
-    width: 100%;
-  }
+        .j-grid { row-gap: 20px; }
+        .j-item figcaption { font-size: 12px; line-height: 15px; }
+        .j-item figcaption span:first-child { font-size: 15px; line-height: 18px; }
+        .j-item figcaption span:nth-child(2) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .junk-empty {
-    grid-column: 1 / -1;
-    opacity: 0.5;
-  }
+        /* lightbox: full-screen sheet, controls at the thumb edge */
+        .j-box { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; }
+        .j-box-bar, .j-box-bar button { font-size: 14px; }
+        .j-box-bar button { display: flex; align-items: center; min-height: 44px; padding: 0 16px; }
+        .j-box-stage { padding: 12px; }
+        .j-box-stage img { max-height: 100%; }
+        .j-box-meta button { min-height: 56px; min-width: 72px; padding: 0 14px; font-size: 16px; }
+        .j-box-info span { font-size: 12px; line-height: 15px; }
 
-  .item {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    min-width: 0;
-    opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.5s ease, transform 0.5s ease;
-  }
-  .item.visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  .item-btn {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border: 0;
-    background: none;
-    cursor: pointer;
-    padding: 0;
-  }
-
-  .item-btn img {
-    position: absolute;
-    top: 50%;
-    left: 0;
-    transform: translateY(-50%);
-    max-width: 60%;
-    max-height: 60%;
-    width: auto;
-    height: auto;
-    transition: transform 0.25s ease;
-  }
-  .item-btn:hover img {
-    transform: translateY(-50%) scale(1.03);
-  }
-
-  .item-meta {
-    display: flex;
-    flex-direction: column;
-    text-align: left;
-  }
-
-  .item-meta span:last-child {
-    opacity: 0.5;
-  }
-
-  dialog {
-    margin: auto;
-    border: 1px solid var(--color-text);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font-family: var(--font-family);
-    font-size: var(--font-size);
-    font-weight: var(--font-weight);
-    line-height: var(--line-height);
-    letter-spacing: var(--letter-spacing);
-    max-width: min(90vw, 900px);
-    max-height: 90vh;
-    padding: calc(var(--gap) * 3);
-    text-align: center;
-  }
-  dialog::backdrop {
-    background: rgba(255, 255, 255, 0.92);
-  }
-  dialog img {
-    max-width: 100%;
-    max-height: 70vh;
-    width: auto;
-    height: auto;
-    margin: 0 auto;
-    display: block;
-  }
-  .lightbox-nav {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--gap);
-    margin-top: calc(var(--gap) * 2);
-  }
-
-  .lightbox-nav button {
-    border: 0;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.2s ease;
-    background: none;
-    font: inherit;
-    letter-spacing: inherit;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: 0;
-    white-space: nowrap;
-  }
-
-  .lightbox-nav button:hover {
-    border-bottom-color: var(--color-text);
-  }
-
-  .lightbox-meta {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    text-align: center;
-  }
-
-  #lightbox-title {
-    opacity: 0.5;
-  }
-
-  #lightbox-loc {
-    opacity: 0.5;
-  }
-  #lightbox-close {
-    position: absolute;
-    top: var(--content-padding);
-    right: var(--content-padding);
-    border: 0;
-    border-bottom: 1px solid transparent;
-    transition: border-color 0.2s ease;
-    background: none;
-    font: inherit;
-    letter-spacing: inherit;
-    color: var(--color-text);
-    cursor: pointer;
-    padding: 0;
-  }
-  #lightbox-close:hover {
-    border-bottom-color: var(--color-text);
-  }
-
-  @media (max-width: 1024px) {
-    .junk-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-
-  @media (max-width: 640px) {
-    .junk-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-</style>
+        .g-foot-grid { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 20px; }
+        .g-foot-grid a { display: flex; align-items: center; min-height: 40px; }
+      }
+      @media (hover: none) {
+        .xp-mini-nav a:hover:not([aria-current]), .j-filter button:hover:not(.is-active), .j-box button:hover, .g-foot-grid a:hover { background: transparent; color: inherit; }
+        .j-item-btn:hover { background: #222; }
+        .j-item-btn:hover img { transform: none; }
+        .xp-mini-nav a:active, .j-filter button:active, .j-box button:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
+        .xp-site a, .xp-site button, .j-box button { -webkit-tap-highlight-color: transparent; }
+      }
+    </style>
+  </body>
+</html>
