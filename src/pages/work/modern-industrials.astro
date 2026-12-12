@@ -1,0 +1,234 @@
+---
+// TRIAL case study ("Repair order") in the Tybura Garage system. noindex + out of the sitemap until the copy is final.
+// [brackets] with a dashed outline = text Emil still has to write.
+import "../../styles/global.css";
+import ShopRadio from "../../components/garage/ShopRadio.astro";
+
+const lastUpdate = new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+const TG_LOGO = `<g fill="currentColor"><rect x="0" y="0" width="485" height="51"/><circle cx="56" cy="120" r="56"/><rect x="126" y="45" width="233" height="131"/><circle cx="429" cy="120" r="56"/><rect x="497" y="0" width="485" height="51"/><rect x="497" y="0" width="120" height="176"/><rect x="497" y="122" width="485" height="54"/><rect x="863" y="64" width="119" height="112"/><rect x="497" y="45" width="120" height="85"/></g><text x="740" y="100" text-anchor="middle" class="tg-label">Tybura Garage</text>`;
+const NAV = [
+  { label: "Work", href: "/#work", current: true },
+  { label: "About", href: "/#about" },
+  { label: "Junkyard", href: "/junk" },
+  { label: "Contact", href: "mailto:emil@tybura.com" },
+];
+const socialLinks = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/tybura/" },
+  { name: "Instagram", url: "https://www.instagram.com/tybura_com" },
+  { name: "TikTok", url: "https://www.tiktok.com/@tybura.com" },
+  { name: "X", url: "https://x.com/tybura" },
+  { name: "Are.na", url: "https://www.are.na/emil-tybura/channels" },
+];
+
+// todo: true = placeholder for Emil
+const spec = [
+  { k: "Client", v: "Modern Industrials" },
+  { k: "Industry", v: "Custom AI agents for manufacturers and distributors" },
+  { k: "Backed by", v: "a16z speedrun, Glasswing Ventures, TMV ($6M seed, Nov 2026)" },
+  { k: "Year", v: "2026" },
+  { k: "Role", v: "[Role]", todo: true },
+  { k: "Scope", v: "[Scope, e.g. brand, website design, build]", todo: true },
+  { k: "Stack", v: "[Stack, e.g. Webflow / Framer / Astro]", todo: true },
+  { k: "Timeline", v: "[Timeline]", todo: true },
+];
+const notes = [
+  { idx: "01 / The job", text: "[What was broken or needed]" },
+  { idx: "02 / The work", text: "[What was done]" },
+  { idx: "03 / Road test", text: "[Results, numbers if any]" },
+];
+const base = "/work/modern-industrials";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href="https://www.tybura.com/work/modern-industrials" />
+    <link rel="icon" type="image/svg+xml" href="/experimental/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/experimental/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/experimental/favicon-180.png" />
+    <meta name="theme-color" content="#f4e94f" />
+    <title>Modern Industrials - Repair order No. 001 - Emil Tybura</title>
+    <script defer src="https://cloud.umami.is/script.js" data-website-id="624012a1-ebf7-4ac3-ad93-852f63cc5402"></script>
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7KGSVQG4D8"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-7KGSVQG4D8');
+    </script>
+  </head>
+  <body>
+    <div class="xp-site">
+      <header class="xp-mini">
+        <a href="/" class="xp-mini-logo" aria-label="Tybura Garage"><svg viewBox="0 0 982 176" set:html={TG_LOGO} /></a>
+        <div class="xp-mini-right">
+          <div class="xp-mini-strip"><span>Tybura Garage LLC fixes brands, websites &amp; startups.</span><span>Poznań, PL · <b class="xp-clock">--:--</b></span></div>
+          <nav class="xp-mini-nav">{NAV.map((n) => <a href={n.href} aria-current={n.current ? "page" : undefined}>{n.label}</a>)}</nav>
+        </div>
+      </header>
+
+      <main class="g-main ro-main">
+        <div class="ro-top g-idx"><span>Repair order No. 001</span><a href="/#work">Service log → Modern Industrials</a></div>
+
+        <section class="ro-head">
+          <h1>Modern Industrials</h1>
+          <p class="ro-deck"><span class="todo">[Deck: one line about the job, a garage joke is welcome]</span></p>
+        </section>
+
+        <dl class="ro-spec">
+          {spec.map((r) => (
+            <div class="ro-row"><dt class="g-idx">{r.k}</dt><dd>{r.todo ? <span class="todo">{r.v}</span> : r.v}</dd></div>
+          ))}
+          <div class="ro-row"><dt class="g-idx">Status</dt><dd><a href="https://www.modernindustrials.com/" target="_blank" rel="noopener">Live ↗</a></dd></div>
+        </dl>
+
+        <figure class="ro-shot ro-shot-main">
+          <img src={`${base}/homepage-desktop.jpg`} width="1440" height="900" alt="Modern Industrials website, homepage" />
+        </figure>
+        <div class="ro-pair">
+          <figure class="ro-shot ro-shot-wide">
+            <img src={`${base}/team-desktop.jpg`} width="1440" height="900" alt="Modern Industrials website, team page" loading="lazy" />
+            <figcaption class="g-idx">Team page, desktop</figcaption>
+          </figure>
+          <figure class="ro-shot ro-shot-phone">
+            <img src={`${base}/homepage-mobile.jpg`} width="750" height="1624" alt="Modern Industrials website, homepage on mobile" loading="lazy" />
+            <figcaption class="g-idx">Homepage, mobile</figcaption>
+          </figure>
+        </div>
+
+        {notes.map((n) => (
+          <section class="ro-note">
+            <h2 class="g-idx">{n.idx}</h2>
+            <p class="ro-note-text"><span class="todo">{n.text}</span></p>
+          </section>
+        ))}
+
+        <a class="ro-cta" href="mailto:emil@tybura.com"><span>▶ No job too small, no deadline too tight</span><span>Book a slot →</span></a>
+        <a class="ro-back" href="/#work">← Back to the Service log</a>
+      </main>
+
+      <footer class="g-foot">
+        <ShopRadio />
+        <div class="g-foot-grid">
+          <div>
+            <p>Tybura Garage LLC</p>
+            <p>Manual &amp; digital services</p>
+            <p>Poznań, PL</p>
+          </div>
+          <div>
+            <p>Open for new collaborations.</p>
+            <p><a href="mailto:emil@tybura.com">emil@tybura.com</a></p>
+          </div>
+          <div>{NAV.map((n) => <p><a href={n.href}>{n.label}</a></p>)}</div>
+          <div>{socialLinks.map((l) => <p><a href={l.url}>{l.name}</a></p>)}</div>
+          <div>
+            <p>Last update: {lastUpdate}</p>
+            <p>Type set: Overused Grotesk, RandomMaerks</p>
+          </div>
+        </div>
+        <svg class="g-foot-logo" viewBox="0 0 982 176" role="img" aria-label="Tybura Garage" set:html={TG_LOGO} />
+      </footer>
+    </div>
+
+    <script>
+      const clocks = () => {
+        const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Warsaw" });
+        document.querySelectorAll(".xp-clock").forEach((c) => (c.textContent = t));
+      };
+      clocks();
+      setInterval(clocks, 10000);
+    </script>
+
+    <style is:global>
+      html, body { background: #f4e94f; }
+      .tg-label { font-family: "Overused Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -1.2px; fill: currentColor; }
+      .xp-site { --y: #f4e94f; --ink: #161616; --pad: 12px; color: var(--ink); background: var(--y); letter-spacing: -0.04em; }
+      .xp-site a { color: inherit; border-bottom: 0; }
+
+      /* compact header (same as /junk) */
+      .xp-mini { position: sticky; top: 0; z-index: 100; display: grid; grid-template-columns: 1fr 4fr; gap: 12px; align-items: end; padding: 8px 12px 0; background: var(--y); border-bottom: 1px solid var(--ink); }
+      .xp-mini-logo svg { display: block; width: 100%; max-width: 220px; height: auto; padding-bottom: 8px; }
+      .xp-mini-strip { display: flex; justify-content: space-between; font-size: 11px; padding-bottom: 3px; }
+      .xp-mini-strip b { font-weight: 600; }
+      .xp-mini-nav { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid; }
+      .xp-mini-nav a { font-size: 18px; padding: 5px 6px 7px; border-left: 1px solid; }
+      .xp-mini-nav a:hover, .xp-mini-nav a[aria-current] { background: var(--ink); color: var(--y); }
+
+      .g-main { padding: 0 var(--pad); }
+      .g-idx { font-size: 11px; line-height: 13px; font-weight: 600; letter-spacing: inherit; margin: 0; }
+
+      /* placeholders Emil still has to write */
+      .todo { outline: 1px dashed currentColor; outline-offset: 2px; background: rgba(22, 22, 22, .07); }
+
+      /* repair order */
+      .ro-top { display: flex; justify-content: space-between; gap: 12px; margin-top: 48px; border-top: 1px solid; padding-top: 6px; }
+      .ro-top a:hover { background: var(--ink); color: var(--y); }
+      .ro-head { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); padding: 28px 0 32px; }
+      .ro-head h1 { grid-column: 2 / 6; margin: 0; font-size: clamp(38px, 5.2vw, 92px); line-height: .9; letter-spacing: -0.055em; font-weight: 600; }
+      .ro-deck { grid-column: 2 / 6; margin: 14px 0 0; font-size: clamp(22px, 2.35vw, 40px); line-height: 1.04; letter-spacing: -0.045em; text-wrap: pretty; }
+
+      .ro-spec { margin: 0; border-bottom: 1px solid; }
+      .ro-row { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 7px 0 6px; border-top: 1px solid; }
+      .ro-row dd { grid-column: 2 / 6; margin: 0; font-size: 18px; line-height: 1.1; }
+      .ro-row dd a:hover { background: var(--ink); color: var(--y); }
+
+      .ro-shot { margin: 0; }
+      .ro-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); }
+      .ro-shot figcaption { padding-top: 5px; }
+      .ro-shot-main { margin-top: var(--pad); }
+      .ro-pair { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: start; margin-top: var(--pad); }
+      .ro-shot-wide { grid-column: 1 / 5; }
+      .ro-shot-phone { grid-column: 5; }
+
+      .ro-note { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 7px 0 28px; border-top: 1px solid; }
+      .ro-pair + .ro-note { margin-top: 40px; }
+      .ro-note-text { grid-column: 2 / 5; margin: 0; font-size: clamp(18px, 1.6vw, 26px); line-height: 1.08; letter-spacing: -0.04em; text-wrap: pretty; }
+
+      .xp-site .ro-cta { display: flex; justify-content: space-between; gap: 24px; margin-top: 16px; padding: 12px; background: var(--ink); color: var(--y); font-size: clamp(18px, 1.6vw, 26px); line-height: 1; }
+      .ro-cta span:last-child { white-space: nowrap; }
+      .ro-cta:hover span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+      .ro-back { display: inline-block; margin: 12px 0 56px; font-size: 18px; }
+      .ro-back:hover { background: var(--ink); color: var(--y); }
+
+      /* footer (same as /junk) */
+      .g-foot { padding: 0 var(--pad) var(--pad); }
+      .g-foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
+      .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
+      .g-foot-logo { display: block; width: 100%; height: auto; }
+
+      @media (max-width: 1024px) {
+        .ro-head { grid-template-columns: 1fr; }
+        .ro-head h1, .ro-deck { grid-column: 1; }
+        .ro-row { grid-template-columns: 1fr 3fr; }
+        .ro-row dd { grid-column: 2; }
+        .ro-note { grid-template-columns: 1fr 3fr; }
+        .ro-note-text { grid-column: 2; }
+        .ro-pair { grid-template-columns: 3fr 1fr; }
+        .ro-shot-wide { grid-column: 1; }
+        .ro-shot-phone { grid-column: 2; }
+        .g-foot-grid { grid-template-columns: repeat(2, 1fr); row-gap: 24px; }
+      }
+      @media (max-width: 640px) {
+        .xp-mini { grid-template-columns: 1fr; gap: 4px; }
+        .xp-mini-strip { display: none; }
+        .xp-mini-logo svg { max-width: 150px; padding-bottom: 6px; }
+        .xp-mini .xp-mini-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
+        .g-idx { font-size: 12px; line-height: 14px; }
+        .ro-top { flex-direction: column; gap: 4px; margin-top: 24px; }
+        .ro-head { padding: 20px 0 24px; }
+        .ro-row { grid-template-columns: 96px minmax(0, 1fr); }
+        .ro-row dd { font-size: 16px; }
+        .ro-pair { grid-template-columns: 1fr; row-gap: var(--pad); }
+        .ro-shot-wide, .ro-shot-phone { grid-column: 1; }
+        .ro-shot-phone { width: 62%; }
+        .ro-note { grid-template-columns: 1fr; row-gap: 8px; padding-bottom: 20px; }
+        .ro-note-text { grid-column: 1; }
+        .xp-site .ro-cta { flex-direction: column; gap: 18px; font-size: 18px; }
+        .g-foot-grid { grid-template-columns: 1fr 1fr; font-size: 16px; line-height: 20px; }
+      }
+    </style>
+  </body>
+</html>

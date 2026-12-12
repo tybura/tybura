@@ -6,7 +6,7 @@ export default defineConfig({
   integrations: [
     sitemap({
       // /junk/print and /teletext are noindex, keep them out of the sitemap
-      filter: (page) => !page.includes("/junk/print") && !page.includes("/teletext") && !page.includes("/experimental"),
+      filter: (page) => !page.includes("/junk/print") && !page.includes("/teletext") && !page.includes("/experimental") && !page.includes("/work/"),
       // match the canonicals (no trailing slash except the root) and add lastmod
       serialize: (item) => ({ ...item, url: new URL(item.url).pathname === "/" ? item.url : item.url.replace(/\/$/, ""), lastmod: new Date().toISOString() }),
     }),
