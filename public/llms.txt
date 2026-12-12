@@ -1,0 +1,31 @@
+# Emil Tybura
+
+> Fullstack design engineer, creative director, developer and team leader. Head of Web Design at tonik.com. Designs and builds brands and websites for startups backed by YC, a16z, Sequoia and hf0. 100+ brands.
+
+The site is styled as "Tybura Garage", a joke garage / old American magazine. Everything below is literal.
+
+## Services
+- Websites & landing pages: design and build in Webflow, Framer, Astro and Next.js
+- Brand identity: logos, type and art direction
+- Design engineering: design systems, interactions and front-end
+- Launch sites: fundraising announcements, product launches, Demo Day
+- Team leadership: leading web design teams, mentoring, advising
+
+## Ventures
+- [Duuump](https://duuump.xyz): co-founder
+- [Dziwne Wody](https://www.dziwnewody.xyz): co-founder
+- ŚLINA: former night club, founder
+
+## Pages
+- [Home](https://www.tybura.com/): bio, clients, services, work
+- [Junkyard](https://www.tybura.com/junk): flyers, prints, stickers, memorabilia
+
+## Profiles
+- [LinkedIn](https://www.linkedin.com/in/tybura/)
+- [X](https://x.com/tybura)
+- [GitHub](https://github.com/tybura)
+- [Behance](https://www.behance.net/tybura)
+- [Instagram](https://www.instagram.com/tybura_com)
+
+## Contact
+- emil@tybura.com
