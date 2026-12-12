@@ -55,12 +55,21 @@ const socialLinks = [
           <div class="g-idx">404 / Not found</div>
           <h1>Wrong turn.</h1>
         </section>
-        <section class="nf-band" aria-hidden="true">
-          <div class="nf-scene">
-            <div class="nf-car">
-              <span class="nf-car-ink"></span>
+        <section class="nf-band">
+          <div class="rg" id="rg" aria-label="Garage Run: a small driving game. Drive the Jeep back to the garage.">
+            <div class="rg-screen">
+              <canvas width="320" height="180"></canvas>
+              <div class="rg-hud" aria-hidden="true">
+                <span>404 · Wrong turn</span>
+                <span>Mi to garage <b id="rg-mi">3.0</b></span>
+              </div>
+              <div class="rg-speed" aria-hidden="true"><span>Speed</span><div class="rg-bar"><i id="rg-spd"></i></div></div>
+              <div class="rg-over" hidden></div>
             </div>
-            <canvas class="nf-smoke" id="nf-smoke" width="240" height="220"></canvas>
+            <div class="rg-touch">
+              <button type="button" data-k="left" aria-label="Steer left">◀</button>
+              <button type="button" data-k="right" aria-label="Steer right">▶</button>
+            </div>
           </div>
         </section>
         <section class="nf-body">
@@ -102,62 +111,9 @@ const socialLinks = [
       clocks();
       setInterval(clocks, 10000);
 
-      // smoke: low-res canvas on the XJ pixel grid, puffs rise/grow/fade, drawn with a 4x4 Bayer dither in two tones
-      const cv = document.getElementById("nf-smoke") as HTMLCanvasElement | null;
-      if (cv) {
-        const ctx = cv.getContext("2d")!;
-        const W = cv.width, H = cv.height, OX = 86, OY = 212;
-        const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
-        const LIGHT = [22, 22, 22], DIM = [133, 127, 51]; // ink core, olive half-tone on the yellow page
-        type Puff = { x: number; y: number; vx: number; vy: number; r: number; age: number; life: number; d: number };
-        const puffs: Puff[] = [];
-        let t = 0;
-        const emit = () => puffs.push({ x: OX + (Math.random() - 0.5) * 10, y: OY, vx: (Math.random() - 0.2) * 0.35, vy: -(1.5 + Math.random() * 0.5), r: 4 + Math.random() * 3, age: 0, life: 150 + Math.random() * 50, d: 1 + Math.random() * 0.3 });
-        const step = () => {
-          t++;
-          if (t % 5 === 0) emit();
-          for (const p of puffs) {
-            p.age++;
-            p.x += p.vx + Math.sin((p.age + p.life) * 0.05) * 0.2 + 0.22; // slow drift to the right
-            p.y += p.vy;
-            p.vy *= 0.994;
-            p.r += 0.14;
-          }
-          for (let i = puffs.length - 1; i >= 0; i--) if (puffs[i].age > puffs[i].life || puffs[i].y + puffs[i].r < 0) puffs.splice(i, 1);
-        };
-        const img = ctx.createImageData(W, H);
-        const draw = () => {
-          const a = img.data;
-          a.fill(0);
-          for (const p of puffs) {
-            const k = p.age / p.life, dens = p.d * Math.pow(1 - k, 0.8) * Math.min(1, p.age / 6);
-            const x0 = Math.max(0, Math.floor(p.x - p.r * 1.6)), x1 = Math.min(W - 1, Math.ceil(p.x + p.r * 1.6));
-            const y0 = Math.max(0, Math.floor(p.y - p.r * 1.6)), y1 = Math.min(H - 1, Math.ceil(p.y + p.r * 1.6));
-            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
-              const dx = x - p.x, dy = y - p.y, v = dens * Math.max(0, Math.min(1, 1.5 - Math.sqrt(dx * dx + dy * dy) / p.r)); // soft-edged disc, so billows read
-              const i = (y * W + x) * 4;
-              a[i + 3] = Math.max(a[i + 3], v * 255); // alpha channel as density buffer (max, so puffs keep their shape)
-            }
-          }
-          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-            const edge = Math.min(1, x / 18, (W - 1 - x) / 18, y / 30), i = (y * W + x) * 4, v = (a[i + 3] / 255) * edge, th = B[(y & 3) * 4 + (x & 3)];
-            const c = v > th * 0.9 + 0.35 ? LIGHT : v > th * 0.6 ? DIM : null;
-            if (c) { a[i] = c[0]; a[i + 1] = c[1]; a[i + 2] = c[2]; a[i + 3] = 255; } else a[i + 3] = 0;
-          }
-          ctx.putImageData(img, 0, 0);
-        };
-        for (let i = 0; i < 260; i++) step(); // start with a full plume
-        draw();
-        if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          let visible = true, last = 0;
-          new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(cv);
-          const loop = (now: number) => {
-            if (visible && now - last > 70) { last = now; step(); draw(); } // ~14 fps, steps like pixel art
-            requestAnimationFrame(loop);
-          };
-          requestAnimationFrame(loop);
-        }
-      }
+      import { init } from "../scripts/garage-run";
+      const rg = document.getElementById("rg");
+      if (rg) init(rg);
     </script>
 
     <style is:global>
@@ -181,7 +137,7 @@ const socialLinks = [
       .g-main { padding: 0 var(--pad); flex: 1; }
       .g-idx { font-size: 11px; line-height: 13px; }
 
-      .nf-head { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 72px 0 0; }
+      .nf-head { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 40px 0 0; }
       .nf-head .g-idx { border-top: 1px solid; padding-top: 6px; align-self: stretch; }
       .nf-head h1 { grid-column: 2 / 6; border-top: 1px solid; padding-top: 6px; font-size: clamp(38px, 5.2vw, 92px); line-height: .9; letter-spacing: -0.055em; font-weight: 600; }
       .nf-body { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); align-items: baseline; padding: 16px 0 96px; }
@@ -191,16 +147,34 @@ const socialLinks = [
       .nf-links a:hover, .g-foot-grid a:hover { background: var(--ink); color: var(--y); }
 
 
-      /* broken-down XJ: 1 unit = 1 pixel of the XJ sprite (2px desktop, 1px phones) */
-      .nf-band { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); margin-top: 8px; color: var(--ink); }
-      .nf-scene { --u: 1px; grid-column: 2 / 6; position: relative; width: calc(328 * var(--u)); height: calc(331 * var(--u)); }
-      .nf-scene img, .nf-scene canvas { image-rendering: pixelated; display: block; }
-      .nf-car { position: absolute; left: 0; top: calc(80 * var(--u)); width: calc(280 * var(--u)); }
-      /* the yellow-on-transparent hero sprite used as a mask, so the car prints in ink; 1:1 pixels, no scaling */
-      .nf-car-ink { display: block; aspect-ratio: 280 / 251; background: currentColor; -webkit-mask: url(/experimental/xj-pixel-y.png) 0 0 / 100% 100% no-repeat; mask: url(/experimental/xj-pixel-y.png) 0 0 / 100% 100% no-repeat; }
-      .nf-smoke { position: absolute; left: calc(88 * var(--u)); top: calc(7 * var(--u)); width: calc(240 * var(--u)); height: calc(220 * var(--u)); }
-      @media (max-width: 1024px) { .nf-band { grid-template-columns: 1fr; } .nf-scene { grid-column: 1; } }
-      @media (max-width: 640px) { .nf-band { margin-top: 0; overflow: hidden; } .nf-scene { --u: 0.65px; } }
+      /* Garage Run (404 game): 320x180 canvas, integer-scaled by JS so pixels stay square */
+      .nf-band { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); margin-top: 24px; }
+      .nf-band > .rg { grid-column: 2 / 6; }
+      .rg { position: relative; width: 100%; max-width: 100%; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+      .rg-screen { position: relative; outline: 1px solid var(--ink); cursor: pointer; }
+      .rg canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; image-rendering: pixelated; }
+      .rg-hud { position: absolute; inset: 0 0 auto 0; display: flex; justify-content: space-between; padding: 6px 8px; font-size: 11px; line-height: 13px; text-transform: uppercase; pointer-events: none; }
+      .rg-hud span { background: var(--y); padding: 1px 4px; }
+      .rg-hud b { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .rg-speed { position: absolute; right: 8px; top: 30px; bottom: 10px; width: 34px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 9px; text-transform: uppercase; pointer-events: none; }
+      .rg-speed span { background: var(--y); padding: 1px 3px; }
+      .rg-bar { flex: 1; width: 12px; border: 1px solid var(--ink); background: var(--y); display: flex; align-items: flex-end; }
+      .rg-bar i { display: block; width: 100%; height: 0; background: var(--ink); }
+      .rg-over { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--y); border: 1px solid var(--ink); padding: 12px 16px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 80%; }
+      .rg-over[hidden] { display: none; }
+      .rg-over.is-corner { left: 8px; top: 30px; transform: none; }
+      .rg-big { font-size: clamp(18px, 2.2vw, 30px); line-height: 1; letter-spacing: -0.05em; }
+      .rg-hint { font-size: 13px; line-height: 15px; }
+      .rg-over button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
+      .rg-cta, .rg-again { font-size: 16px; padding: 4px 6px !important; margin-left: -6px; }
+      .rg-cta:hover, .rg-again:hover { background: var(--ink); color: var(--y); }
+      .rg-touch { display: none; }
+      .rg.is-touch .rg-touch { display: grid; grid-template-columns: 1fr 1fr; outline: 1px solid var(--ink); margin-top: 1px; }
+      .rg-touch button { font: inherit; color: inherit; background: var(--y); border: 0; min-height: 64px; font-size: 22px; touch-action: none; }
+      .rg-touch button + button { border-left: 1px solid var(--ink); }
+      .rg-touch button:active { background: var(--ink); color: var(--y); }
+      @media (max-width: 1024px) { .nf-band { grid-template-columns: 1fr; } .nf-band > .rg { grid-column: 1; } }
+      @media (max-width: 640px) { .nf-band { margin-top: 16px; } .rg-hud { font-size: 9px; padding: 4px; } .rg-speed { top: 24px; width: 26px; font-size: 8px; right: 4px; } .rg-over { padding: 8px 10px 10px; max-width: 90%; } .rg-hint { font-size: 12px; } }
 
       .g-foot { padding: 0 var(--pad) var(--pad); }
       .g-foot-grid { display: grid; grid-template-columns: repeat(5, 1fr); column-gap: var(--pad); border-top: 1px solid; padding: 8px 0 72px; font-size: 14px; line-height: 16px; }
