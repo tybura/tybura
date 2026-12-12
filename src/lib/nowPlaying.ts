@@ -1,4 +1,4 @@
-// Shared "now playing" source for the navbar, /teletext and /experimental.
+// Shared "now playing" source for the navbar, /teletext and the homepage (Shop radio).
 //
 // Since 1 Dec 2026 Last.fm answers every read call (user.getRecentTracks too)
 // with error 33 "Pro Required" unless the API key's owner pays for Last.fm Pro.
