@@ -236,6 +236,13 @@ const wip = allProjects.filter((p) => p.status === "WIP").slice(0, 3);
 const garageNow = (wip.length ? wip : allProjects.slice(0, 3)).map((p) => ({ name: p.name, type: p.type, year: p.year }));
 const delivered = allProjects.filter((p) => p.status === "LIVE").length;
 // current roles (same links as the production Hero)
+const services = [
+  { job: "Websites & landing pages", text: "Design and build in Webflow, Framer, Astro and Next.js.", tag: "Body & paint" },
+  { job: "Brand identity", text: "Logos, type and art direction.", tag: "Custom work" },
+  { job: "Design engineering", text: "Design systems, interactions and front-end.", tag: "Engine work" },
+  { job: "Launch sites", text: "Fundraising announcements, product launches, Demo Day.", tag: "Express lane" },
+  { job: "Team leadership", text: "Leading web design teams, mentoring, advising.", tag: "Shop foreman" },
+];
 const roleLinks = [
   { role: "Head of Web Design", org: "tonik", url: "https://tonik.com" },
   { role: "Co-founder", org: "Duuump", url: "https://duuump.xyz" },
@@ -483,6 +490,21 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
             </div>
           </section>
         )}
+
+        <!-- 03 Service menu -->
+        <section class="g-menu" id="services">
+          <div class="g-head"><div class="g-idx">03 / Service menu</div><h2>What gets fixed in the garage</h2></div>
+          <ol class="g-menu-grid">
+            {services.map((sv, i) => (
+              <li class="g-menu-item">
+                <div class="g-logo-meta"><span>Job {pad2(i + 1)}</span><span>{sv.tag}</span></div>
+                <h3>{sv.job}</h3>
+                <p>{sv.text}</p>
+              </li>
+            ))}
+          </ol>
+          <a class="g-menu-cta" href="mailto:emil@tybura.com"><span>▶ No job too small, no deadline too tight</span><span>Book a slot →</span></a>
+        </section>
 
         <!-- 03 Work -->
         <section class="g-block" id="work">
@@ -1235,6 +1257,31 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .g-junk-item:hover img { background: #222; }
         .xp-mini-nav a:active, .xp-ad .h-nav a:active, a.g-row:active, .g-list a:active, .g-foot-grid a:active { background: var(--ink); color: var(--y); }
         .xp-site a, .xp-site button { -webkit-tap-highlight-color: transparent; }
+      }
+      /* ---------- service menu (rate card) ---------- */
+      .g-menu { padding: 0 0 88px; }
+      .g-menu-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid; border-bottom: 1px solid; }
+      .g-menu-item { display: flex; flex-direction: column; gap: 12px; min-height: 260px; padding: 8px 10px 12px; border-left: 1px solid; transition: background .2s, color .2s; }
+      .g-menu-item:first-child { border-left: 0; padding-left: 0; }
+      @media (hover: hover) { .g-menu-item:hover { background: var(--ink); color: var(--y); padding-left: 10px; } }
+      .g-menu-item h3 { margin: auto 0 0; font-size: clamp(22px, 2.1vw, 36px); line-height: .98; letter-spacing: -0.05em; font-weight: 600; text-wrap: balance; }
+      .g-menu-item p { margin: 0; font-size: 15px; line-height: 1.15; letter-spacing: -0.02em; max-width: 28ch; text-wrap: pretty; }
+      .xp-site .g-menu-cta { display: flex; justify-content: space-between; gap: 24px; margin-top: var(--pad); padding: 12px; background: var(--ink); color: var(--y); font-size: clamp(18px, 1.6vw, 26px); line-height: 1; }
+      .g-menu-cta span:last-child { white-space: nowrap; }
+      .g-menu-cta:hover span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+      @media (max-width: 1024px) {
+        .g-menu-grid { grid-template-columns: repeat(2, 1fr); }
+        .g-menu-item { min-height: 200px; }
+        .g-menu-item:nth-child(odd), .g-menu-item:nth-child(odd):hover { border-left: 0; padding-left: 0; }
+        .g-menu-item:nth-child(n + 3) { border-top: 1px solid; }
+        .g-menu-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      }
+      @media (max-width: 640px) {
+        .g-menu { padding-bottom: 56px; }
+        .g-menu-grid { grid-template-columns: 1fr; }
+        .g-menu-item { min-height: 0; gap: 28px; padding: 8px 0 14px; border-left: 0; }
+        .g-menu-item:nth-child(n + 2) { border-top: 1px solid; }
+        .xp-site .g-menu-cta { flex-direction: column; gap: 18px; font-size: 18px; }
       }
     </style>
   </body>
