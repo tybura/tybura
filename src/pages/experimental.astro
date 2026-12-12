@@ -324,6 +324,32 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
     <title>Emil Tybura · Tybura Garage — Manual &amp; digital services</title>
     <meta name="description" content="Tybura Garage LLC fixes brands, websites &amp; startups. Art direction, design engineering &amp; creative direction for founders who move fast. No job too small, no deadline too tight." />
     <meta name="author" content="Emil Tybura" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      "@context": "https://schema.org",
+      "@graph": [
+        { "@type": "WebSite", "@id": "https://www.tybura.com/#website", url: "https://www.tybura.com/", name: "tybura.com", alternateName: ["Tybura Garage", "Emil Tybura"], publisher: { "@id": "https://www.tybura.com/#person" } },
+        { "@type": "ProfilePage", "@id": "https://www.tybura.com/#profile", url: "https://www.tybura.com/", isPartOf: { "@id": "https://www.tybura.com/#website" }, dateModified: new Date().toISOString().slice(0, 10), mainEntity: { "@id": "https://www.tybura.com/#person" } },
+        {
+          "@type": "Person",
+          "@id": "https://www.tybura.com/#person",
+          name: "Emil Tybura",
+          alternateName: ["tybura", "emil tybura", "Tybura Garage"],
+          url: "https://www.tybura.com/",
+          image: "https://www.tybura.com/experimental/og.png",
+          jobTitle: "Head of Web Design",
+          description: "Fullstack design engineer, creative director, developer and team leader. Designs and builds brands and websites for startups backed by YC, a16z, Sequoia and hf0.",
+          worksFor: { "@type": "Organization", name: "tonik", url: "https://tonik.com" },
+          founder: [
+            { "@type": "Organization", name: "Duuump", url: "https://duuump.xyz" },
+            { "@type": "Organization", name: "Dziwne Wody", url: "https://www.dziwnewody.xyz" },
+            { "@type": "NightClub", name: "ŚLINA" }
+          ],
+          knowsAbout: ["Web design", "Design engineering", "Webflow", "Framer", "Astro", "Next.js", "Art direction", "Creative direction", "Branding", "Brand identity", "Startup websites", "Landing pages", "UI design"],
+          address: { "@type": "PostalAddress", addressLocality: "Poznań", addressCountry: "PL" },
+          sameAs: ["https://www.linkedin.com/in/tybura/", "https://github.com/tybura", "https://www.behance.net/tybura", "https://webflow.com/@tybura", "https://www.are.na/emil-tybura", "https://www.instagram.com/tybura_com", "https://x.com/tybura"]
+        }
+      ]
+    })} />
     <link rel="canonical" href="https://www.tybura.com/experimental" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="tybura.com" />
@@ -337,6 +363,8 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Tybura Garage: yellow and black poster with the TG logo, Emil Tybura, Manual &amp; digital services, and a pixel Jeep Cherokee XJ." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@tybura" />
+    <meta name="twitter:creator" content="@tybura" />
     <meta name="twitter:title" content="Emil Tybura · Tybura Garage — Manual &amp; digital services" />
     <meta name="twitter:description" content="We fix brands, websites &amp; startups. Art direction, design engineering &amp; creative direction for founders who move fast." />
     <meta name="twitter:image" content="https://www.tybura.com/experimental/og.png" />
