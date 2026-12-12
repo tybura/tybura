@@ -216,7 +216,7 @@ const extraProjects: Proj[] = [
   { name: "Nava Holdings", type: "PropTech Holding", location: "Poland", year: "2026", status: "LIVE", url: "https://nava.holdings/", isNew: true },
 ];
 // status overrides for this page only (content collection untouched)
-const statusFix: Record<string, string> = { Hammock: "LIVE" };
+const statusFix: Record<string, string> = { Hammock: "OFFLINE" };
 const allProjects: Proj[] = [...extraProjects, ...((await getCollection("projects"))[0]?.data.projects ?? [])].map((p) => (statusFix[p.name] ? { ...p, status: statusFix[p.name] } : p));
 const backers = [
   { file: "a16z", name: "Andreessen Horowitz", short: "a16z", m: "9% 17%" },
