@@ -365,8 +365,8 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
                   <div class="h-panel">
                     <img class="h-xj" src="/experimental/xj-pixel-y.png" alt="Jeep Cherokee XJ" />
                     <div class="h-card">
-                      <div class="h-card-title">In the garage now</div>
-                      <ul>{garageNow.map((p) => <li><span>{p.name}</span><span>{p.type}</span><span>{p.year}</span></li>)}</ul>
+                      <div class="h-card-title">Currently</div>
+                      <ul class="h-roles">{roleLinks.map((r) => <li><a href={r.url} target="_blank" rel="noopener"><span>{r.role}</span><span>{r.org}</span><span>↗</span></a></li>)}</ul>
                       <div class="h-card-foot">▶ {delivered} projects delivered &amp; still running</div>
                     </div>
                     <div class="h-big">▶ We fix brands, websites<br />&amp; startups. Free estimates.</div>
@@ -407,14 +407,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       <main class="g-main" style={`--cols:${backers.length ? backers.length + 1 : 5}`}>
         <!-- 01 Intro -->
         <section class="g-intro" id="about">
-          <div class="g-intro-side">
-            <div class="g-idx">01 / Intro</div>
-            <ul class="g-roles">
-              {roleLinks.map((r) => (
-                <li><a href={r.url} target="_blank" rel="noopener"><span>{r.role}</span><b>{r.org} ↗</b></a></li>
-              ))}
-            </ul>
-          </div>
+          <div class="g-idx">01 / Intro</div>
           <p class="g-intro-text">
             29, a fullstack design engineer &amp; team leader, on the verge of tech and design, mentor, advisor, creative director, perfume store owner,
             collector, former night club owner (farewell ŚLINA). 99% of my work is done for US startups – the founders backed by YCombinator, a16z,
@@ -970,6 +963,9 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .h-card ul { list-style: none; border-top: 1px solid; }
       .h-card li { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 1em; font-size: calc(var(--u) * .95); padding: calc(var(--u) * .35) 0; border-bottom: 1px solid; }
       .h-card-foot { font-size: calc(var(--u) * 1.6); }
+      .h-card .h-roles li { display: block; padding: 0; }
+      .xp-ad .h-roles a { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 1em; padding: calc(var(--u) * .35) 0; color: inherit; }
+      @media (hover: hover) { .xp-ad .h-roles a:hover { background: var(--ink); color: var(--y); padding-inline: calc(var(--u) * .35); } }
       .h-big { position: absolute; left: var(--pad); bottom: var(--pad); font-size: calc(var(--u) * 3.4); letter-spacing: -0.05em; line-height: .95; }
       .xp-ad .h-cta { position: absolute; right: var(--pad); top: var(--pad); background: var(--y); color: var(--ink); font-size: calc(var(--u) * 1.2); padding: calc(var(--u) * .5) calc(var(--u) * .8); }
       .xp-ad .h-cta:hover { background: #fff; }
@@ -1023,11 +1019,6 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
 
       .g-intro { padding: 72px 0 88px; border-top: 1px solid; }
       .g-intro .g-idx { padding-top: 6px; }
-      .g-intro-side { display: flex; flex-direction: column; gap: 20px; padding-right: var(--pad); }
-      .g-roles { list-style: none; border-top: 1px solid; max-width: 320px; }
-      .xp-site .g-roles a { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid; font-size: 13px; line-height: 15px; color: inherit; }
-      .g-roles b { font-weight: inherit; white-space: nowrap; }
-      @media (hover: hover) { .xp-site .g-roles a:hover { background: var(--ink); color: var(--y); padding-inline: 6px; } }
       .g-intro-text { grid-column: 2 / 6; font-size: clamp(22px, 2.35vw, 40px); line-height: 1.04; letter-spacing: -0.045em; text-wrap: pretty; }
 
       .g-backers { padding: 0 0 88px; }
@@ -1128,7 +1119,8 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         .xp-ad .h-nav > a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
         .xp-ad .h-card-title, .xp-ad .h-card-foot { font-size: max(16px, calc(var(--u) * 1.9)); }
         .xp-ad .h-card li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; font-size: 13px; padding: 6px 0; }
-        .xp-ad .h-card li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .xp-ad .h-card li > span, .xp-ad .h-roles a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .xp-ad .h-roles a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; }
 
         /* compact header: smaller logo pays for a 44px nav */
         .xp-mini { gap: 4px; }
@@ -1159,9 +1151,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
 
         /* rhythm: less empty space between sections */
         .g-intro { padding: 40px 0 56px; }
-        .g-intro-side { grid-column: 1 / -1; padding-right: 0; }
-        .g-roles { max-width: none; }
-        .xp-site .g-roles a { padding: 12px 0; font-size: 14px; }
+
         .g-backers { padding-bottom: 56px; }
         .g-bio { padding: 56px 0 48px; }
         .g-photos { margin-bottom: 56px; }
