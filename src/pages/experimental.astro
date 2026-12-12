@@ -706,9 +706,13 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         try { sessionStorage.setItem("xp-seen", "1"); } catch {}
       }
 
-      // The preloader plays once per browser session: coming back (e.g. from /experimental/junk)
-      // goes straight to the page. ?speed=… or ?replay always plays it.
+      // The preloader plays on a fresh entry (typed URL, external link) and on every refresh.
+      // Arriving from another page of the site (internal link, back button) goes straight to the page.
+      // ?speed=… or ?replay always plays it.
       const seen = (() => { try { return sessionStorage.getItem("xp-seen") === "1"; } catch { return false; } })();
+      const navType = (() => { try { return (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming)?.type; } catch { return undefined; } })();
+      const fromSite = (() => { try { return !!document.referrer && new URL(document.referrer).origin === location.origin; } catch { return false; } })();
+      const skipPre = navType !== "reload" && (fromSite || (navType === "back_forward" && seen));
       function skipIntro() {
         hero.appendChild(ad);
         ad.removeAttribute("style");
@@ -727,7 +731,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       const mini = document.getElementById("xp-mini")!;
       addEventListener("scroll", () => mini.classList.toggle("is-on", body.classList.contains("xp-done") && scrollY > innerHeight * 0.55), { passive: true });
 
-      if (seen && !params.has("speed") && !params.has("replay")) skipIntro();
+      if (skipPre && !params.has("speed") && !params.has("replay")) skipIntro();
       else run();
     </script>
 
