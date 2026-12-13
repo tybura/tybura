@@ -9,7 +9,7 @@ The site is styled as "Tybura Garage", a joke garage / old American magazine. Ev
 - Brand identity: logos, type and art direction
 - Design engineering: design systems, interactions and front-end
 - Launch sites: fundraising announcements, product launches, Demo Day
-- Team leadership: leading web design teams, mentoring, advising
+- Team leadership: leading design teams, mentoring, advising
 
 ## Ventures
 - [Duuump](https://duuump.xyz): co-founder
