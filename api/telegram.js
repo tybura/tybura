@@ -39,14 +39,17 @@ export default async function handler(req, res) {
   }
 
   try {
+    await registerCommands();
     if (msg.text?.startsWith("/delete")) {
       await handleDelete(msg);
+    } else if (msg.text?.startsWith("/title")) {
+      await handleTitle(msg);
     } else if (msg.photo?.length || msg.document?.mime_type?.startsWith("image/")) {
       await handlePhoto(msg);
     } else if (msg.text?.startsWith("/stats")) {
       await handleStats(msg);
     } else if (msg.text?.startsWith("/start")) {
-      await reply(msg, "Send me a photo of an object. Caption = title. Reply /delete to a confirmation to remove an item. /stats for collection stats.");
+      await reply(msg, "Send me a photo of an object. Caption = title.\nReply /title New name to a ✅ confirmation to rename an item (or /title <slug> New name).\nReply /delete to a confirmation to remove an item.\n/stats for collection stats.");
     }
   } catch (err) {
     console.error(err);
@@ -127,6 +130,49 @@ async function handleDelete(msg) {
     { path: `src/content/junk/${slug}.json`, delete: true },
   ]);
   await reply(msg, `🗑 Removed ${slug}. Gone after the next deploy.`);
+}
+
+// Rename an item: reply "/title New name" to its ✅ confirmation,
+// or "/title <slug> New name". "/title" alone clears the title (Untitled).
+async function handleTitle(msg) {
+  const source = msg.reply_to_message?.caption || msg.reply_to_message?.text || "";
+  let slug = source.match(/slug: ([\w-]+)/)?.[1];
+  let title = msg.text.replace(/^\/title(@\w+)?\s*/, "");
+  if (!slug) {
+    const m = title.match(/^(\d{8}-[a-z0-9]{4})\b\s*(.*)$/s);
+    if (m) [, slug, title] = m;
+  }
+  if (!slug) {
+    return reply(msg, "Reply /title New name to a ✅ confirmation, or use: /title <slug> New name");
+  }
+  title = title.trim();
+  const path = `src/content/junk/${slug}.json`;
+  let file;
+  try {
+    file = await gh(`/contents/${path}?ref=${BRANCH}`);
+  } catch {
+    return reply(msg, `No item with slug ${slug}.`);
+  }
+  const meta = JSON.parse(Buffer.from(file.content, "base64").toString("utf8"));
+  const before = meta.title || "Untitled";
+  meta.title = title;
+  await commit(`junk: retitle ${slug}`, [{ path, content: Buffer.from(JSON.stringify(meta, null, 2) + "\n") }]);
+  await reply(msg, `✏️ ${before} → ${title || "Untitled"}\nslug: ${slug}\nLive in ~2 min → https://tybura.com/junk`);
+}
+
+// Show the commands in Telegram's "/" menu. Idempotent; once per warm instance.
+let commandsRegistered = false;
+async function registerCommands() {
+  if (commandsRegistered) return;
+  commandsRegistered = true;
+  await tgJson(`${TG()}/setMyCommands`, {
+    commands: [
+      { command: "title", description: "Rename an item (reply to its ✅ message)" },
+      { command: "delete", description: "Remove an item (reply to its ✅ message)" },
+      { command: "stats", description: "Collection stats" },
+      { command: "start", description: "How to use this bot" },
+    ],
+  }).catch((e) => console.warn("setMyCommands failed:", e.message));
 }
 
 // Cost per published item: background removal (~$0.0005 on 851-labs) +
