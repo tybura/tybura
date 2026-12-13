@@ -1199,10 +1199,12 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
         /* hero (same element as the magazine ad, so px floors scale with it in the preloader) */
         .xp-ad .h-strip { font-size: max(12px, calc(var(--u) * .9)); padding: 6px 0; }
         .xp-ad .h-nav > a { display: flex; align-items: center; min-height: 44px; padding: 0 8px; font-size: 16px; }
-        .xp-ad .h-card-title, .xp-ad .h-card-foot { font-size: max(16px, calc(var(--u) * 1.9)); }
-        .xp-ad .h-card li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; font-size: 13px; padding: 6px 0; }
+        /* Currently card: one 14px size for title, rows and footer; dense rows like the work table */
+        .xp-ad .h-card { left: 6px; top: 6px; width: calc(100% - 12px); padding: 8px; gap: 6px; }
+        .xp-ad .h-card-title, .xp-ad .h-card-foot, .xp-ad .h-card li { font-size: 14px; line-height: 1.1; letter-spacing: -0.04em; }
+        .xp-ad .h-card li { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; padding: 0; }
         .xp-ad .h-card li > span, .xp-ad .h-roles a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .xp-ad .h-roles a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; padding: 10px 0; }
+        .xp-ad .h-roles a { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 10px; padding: 7px 0 6px; }
 
         /* compact header: smaller logo pays for a 44px nav */
         .xp-mini { gap: 4px; }
