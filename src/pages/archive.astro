@@ -52,7 +52,10 @@ const description = "Found family photographs and prints, scanned front and back
     .btn.label:hover { background: transparent; color: inherit; }
     .btn.title { font-size: 15px; letter-spacing: -0.04em; padding-top: 0; padding-bottom: 2px; display: flex; align-items: center; gap: 6px; }
     .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); display: inline-block; }
-    .home { position: fixed; top: 8px; right: 8px; z-index: 30; }
+    .logo { display: block; color: var(--ink); margin-bottom: 4px; }
+    .logo svg { display: block; width: 112px; height: auto; }
+    .logo .tg-label { font-family: "Overused Grotesk", system-ui, sans-serif; font-weight: 600; font-size: 31px; letter-spacing: -1.2px; fill: currentColor; }
+    .logo:hover { opacity: .7; }
 
     /* ---------- index view ---------- */
     .index { display: none; min-height: 100vh; position: relative; padding-top: var(--band); }
@@ -127,14 +130,13 @@ const description = "Found family photographs and prints, scanned front and back
 </head>
 <body data-view="index">
   <div class="chrome">
-    <span class="btn label title"><i class="dot"></i>Archive</span>
+    <a class="logo" href="/" aria-label="tybura.com"><svg viewBox="0 0 982 176" role="img" aria-label="Tybura Garage"><g fill="currentColor"><rect x="0" y="0" width="485" height="51"/><circle cx="56" cy="120" r="56"/><rect x="126" y="45" width="233" height="131"/><circle cx="429" cy="120" r="56"/><rect x="497" y="0" width="485" height="51"/><rect x="497" y="0" width="120" height="176"/><rect x="497" y="122" width="485" height="54"/><rect x="863" y="64" width="119" height="112"/><rect x="497" y="45" width="120" height="85"/></g><text x="740" y="100" text-anchor="middle" class="tg-label">Tybura Garage</text></svg></a>
     <div class="row">
       <button class="btn" data-view="index">Index</button>
       <button class="btn" data-view="collage">Collage</button>
       <span class="btn label" style="padding-left:6px">{items.length} objects</span>
     </div>
   </div>
-  <a class="btn home" href="/">tybura.com</a>
 
   <!-- INDEX -->
   <section class="index" aria-label="Index">
