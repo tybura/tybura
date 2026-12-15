@@ -73,9 +73,6 @@ const description = "Found family photographs and prints, scanned front and back
     .piece .foot { display: flex; justify-content: space-between; margin-top: 5px; }
     .piece:hover .foot b { color: var(--ink); }
     .piece b { font-weight: normal; }
-    .wordmark { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; place-items: center; mix-blend-mode: difference; }
-    body[data-view="collage"] .wordmark { display: grid; }
-    .wordmark span { font: bold clamp(40px, 8vw, 120px)/.9 var(--mono); letter-spacing: -.06em; color: #fff; text-transform: lowercase; }
     .scale { display: none; position: fixed; left: 8px; bottom: 8px; z-index: 30; background: #fff; padding: 4px 8px; align-items: center; gap: 8px; }
     body[data-view="collage"] .scale { display: flex; }
     .scale input { width: 120px; accent-color: #000; }
@@ -139,7 +136,6 @@ const description = "Found family photographs and prints, scanned front and back
 
   <!-- COLLAGE -->
   <section class="collage" id="collage" aria-label="Collage"></section>
-  <div class="wordmark" aria-hidden="true"><span>archive</span></div>
   <label class="scale">scale <input id="scale" type="range" min="0.05" max="0.3" step="0.01" value="0.12" /> <output id="scaleOut">0.12</output></label>
 
   <!-- ITEM -->
