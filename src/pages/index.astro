@@ -16,7 +16,7 @@ const J = (slug: string) => {
 };
 
 const MAG = "AMERICAN ROADSIDE";
-const ISSUE = "December 1987 · Vol. XLI No. 12";
+const ISSUE = "Ads & Artifacts · 1953–1988";
 
 const LOREM = [
   "There is a particular smell to a small-town garage at six in the morning: cold coffee, gear oil, and the faint sweetness of the radiator fluid nobody ever quite mopped up. The men who work here do not call themselves craftsmen, but watch one of them listen to an idling engine and you will understand the word better than any dictionary could teach you.",
@@ -98,25 +98,71 @@ const stickerPage = (img: string, title: string, sub: string, bg = "#ece3cc"): T
     ${folio(side)}
   </div>`;
 
+
+// ---- Authentic archive: real period ads (public domain, Wikimedia Commons) and EPA DOCUMERICA
+// photos (US National Archives), with factual articles. Laid out like an ad anthology:
+// ads reproduced on white stock with a caption, spreads run across the gutter. See public/garage/archive/manifest.json.
+const A = (f: string) => `/garage/archive/${f}`;
+let section = "Automobiles";
+const bookFolio = (side: "l" | "r") => {
+  const n = pageNo++;
+  return side === "l"
+    ? `<div class="folio bk-folio"><span>${n}</span><span>${section}</span></div>`
+    : `<div class="folio bk-folio"><span>${section}</span><span>${n}</span></div>`;
+};
+const sec = (name: string, t: Tpl): Tpl => (side) => { section = name; return t(side); };
+const adPage = (f: string, cap: string): Tpl => (side) => `
+  <div class="pg pg-book">
+    <div class="bk-img"><img src="${A(f)}" alt="${cap}" decoding="async"></div>
+    <div class="bk-cap">${cap}</div>
+    ${bookFolio(side)}
+  </div>`;
+const spreadHalf = (f: string, ar: string, cap: string): Tpl => (side) => `
+  <div class="pg pg-book pg-spread is-${side}">
+    <div class="sp-wrap"><div class="sp-box" style="aspect-ratio:${ar}"><img src="${A(f)}" alt="${cap}" decoding="async"></div></div>
+    <div class="bk-cap">${side === "r" ? cap : "&nbsp;"}</div>
+    ${bookFolio(side)}
+  </div>`;
+const grid4 = (items: [string, string][]): Tpl => (side) => `
+  <div class="pg pg-book pg-grid4">
+    ${items.map(([f, c]) => `<figure><div class="bk-img"><img src="${A(f)}" alt="${c}" decoding="async"></div><figcaption class="bk-cap">${c}</figcaption></figure>`).join("")}
+    ${bookFolio(side)}
+  </div>`;
+const article = (kicker: string, title: string, deck: string, body: string, photo: string, credit: string, srcImg = true): Tpl => (side) => `
+  <div class="pg pg-article">
+    <div class="kicker">${kicker}</div>
+    <h2 class="h-serif">${title}</h2>
+    <p class="deck">${deck}</p>
+    <figure class="ar-photo${srcImg ? "" : " is-cutout"}"><img src="${srcImg ? A(photo) : photo}" alt="" decoding="async"><figcaption>${credit}</figcaption></figure>
+    <div class="cols3 body dropcap">${body}</div>
+    ${bookFolio(side)}
+  </div>`;
+const photoPlate = (f: string, cap: string, credit: string): Tpl => (side) => `
+  <div class="pg pg-photo">
+    <div class="ph-img"><img src="${A(f)}" alt="${cap}" decoding="async"></div>
+    <div class="ph-cap">${cap} <span>${credit}</span></div>
+    ${bookFolio(side)}
+  </div>`;
+
 const contents: Tpl = (side) => `
   <div class="pg pg-contents">
     <h2 class="ct-title">Contents</h2>
     <ol class="ct-list">
       ${[
-        ["The last sign painters of Chinatown", 113],
-        ["The all-new Cherokee, driven", 115],
-        ["Map of Fresno, 1942", 117],
-        ["Bumper stickers of the Midwest", 118],
-        ["Coast to coast on a tank of hope", 120],
-        ["Spoke & wire: a wheel story", 121],
-        ["Fire protection in the modern home", 125],
-        ["Who fixes the fixers?", 134],
-        ["Service directory", 135],
+        ["A radio for your pocket, 1954", 114],
+        ["Four-by-fours of the eighties", 116],
+        ["The winter the pumps ran dry, 1973", 120],
+        ["Gas line, Portland, Oregon", 121],
+        ["Parts &amp; service", 122],
+        ["Fifty-five: the national speed limit", 126],
+        ["End of the Mother Road, 1985", 132],
+        ["Gas &amp; oil", 134],
+        ["Shopper's guide", 135],
       ]
         .map(([a, b]) => `<li><span>${a}</span><i></i><b>${b}</b></li>`)
         .join("")}
     </ol>
-    <div class="ct-note">${text(2, 3)}</div>
+    <div class="ct-note"><h3>Second shock, 1979</h3><p>Six years after the embargo, the lines came back. In late 1978 strikes shut down much of Iran's oil industry, and in January 1979 the Shah left the country. World supply fell by only about four percent, but the market panicked. Over the next twelve months the price of crude more than doubled, to $39.50 a barrel.</p><p>American drivers still remembered 1973, so they topped up their tanks at every chance, and the lines appeared again at gas stations across the country. By one estimate, cars idling in those lines wasted up to 150,000 barrels of oil a day. In March, the accident at the Three Mile Island nuclear plant in Pennsylvania added to the worry.</p><p>In April 1979 the Carter administration began phasing out price controls on domestic crude, which encouraged more drilling, including on Alaska's North Slope. The Iran-Iraq war that began in 1980 cut supply again, and oil did not fall back to its old price until the middle of the decade. The crisis also hit car companies selling thirsty trucks. Jeep sales slumped, and AMC answered with the AMC Eagle, a four-wheel-drive passenger car.</p></div>
     ${folio(side)}
   </div>`;
 
@@ -160,48 +206,48 @@ const mainStreet: Tpl = (side) => `
 // Leaves: [front (right page), back (left page)]. Last leaf's back = final left page.
 const leafTpls: [Tpl, Tpl][] = [
   [
-    feature(J("jtih").src, "Americana", "The Last Sign Painters of Chinatown", "Hand-lettered, sun-bleached and still standing: a love letter to the storefront.", 0),
-    productAd(J("k3pv").src, "#e8571c", "#1b1410", "Gets out grease a mechanic can't.", "TIDE", "America's favorite detergent. Now with more cleaning power."),
+    sec("Automobiles", adPage("1986-jeep-cherokee-power-ad.jpg", "Jeep Cherokee, 1986")),
+    sec("Radio &amp; TV", article("1954 · Indianapolis", "A radio for your pocket", "The Regency TR-1 put four transistors in a shirt pocket for $49.95, and the world never went back to tubes.", `<p>Bell Labs built the first working transistor in 1947. Seven years later there were still almost none in American homes, outside hearing aids, because a transistor cost about $20 while a vacuum tube cost $1. In 1954 Texas Instruments, which made the transistors, went looking for a radio maker to prove they could sell to the public. RCA, Philco and Emerson all said no.</p><p>A small Indianapolis firm, I.D.E.A., said yes. Its Regency division announced the TR-1 on October 18, 1954, and put it on sale in New York and Los Angeles on November 1. Engineers cut the design down to four germanium transistors, which kept the price at $49.95. An earphone was $7.50 extra.</p><p>The TR-1 measured about 3 by 5 by 1¼ inches and weighed 12 ounces with its 22.5-volt battery, which lasted 20 to 30 hours. It came in black, bone white, mandarin red or cloud gray, and its dial marked the CONELRAD civil-defence frequencies. About 150,000 were sold. The industrial design won an award, and the Museum of Modern Art showed it in Paris in 1955.</p>`, "/garage/archive/1954-regency-tr1-radio-newspaper-ad.jpg", "Regency TR-1 newspaper advertisement, Goodman Jewelers, 1954", false)),
   ],
   [
-    brochure(J("5tfa").src, "#7d1d17", "The all-new", "Cherokee", [["4.0", "Liter Power-Tech Six"], ["4×4", "Command-Trac"], ["177", "Horsepower"], ["$12,995", "Starting MSRP"]]),
-    classifieds([J("6l87"), J("jtru"), J("xey9"), J("rikg"), J("eqii"), J("62zt")].map((x) => ({ src: x.thumb, title: x.title }))),
+    adPage("1960-motorola-transistor-radio-ad.jpg", "Motorola 6-Transistor Radio, 1960"),
+    sec("Automobiles", spreadHalf("1988-nissan-hardbody-4x4-spread.jpg", "800/1096", "")),
   ],
   [
-    plate(J("47rp").src, "Map of Fresno and vicinity, printed 1942 by the California State Automobile Association.", "IV"),
-    stickerPage("/experimental/tg-flames.jpg", "Bumper Stickers of the Midwest", "Spotted on a '91 Cherokee outside Poznań. The owner would not sell it at any price."),
+    spreadHalf("1988-nissan-hardbody-4x4-spread.jpg", "800/1096", "Nissan Hardbody 4×4, 1988"),
+    adPage("1985-amc-eagle-sx4-ad.jpg", "AMC Eagle SX/4, 1985"),
   ],
   [
-    productAd(J("yz6o").src, "#f1ece0", "#141210", "Built for the quarter mile.", "HOOKER HEADERS", "Competition series. Stainless. Street legal in 49 states."),
-    feature(J("73tv").src, "Travel", "Coast to Coast on a Tank of Hope", "Eleven states, one carburetor and a radio that only gets gospel.", 2),
+    adPage("1982-amc-eagle-sx4-rotten-roads-ad.jpg", "AMC Eagle SX/4, 1982"),
+    sec("The Oil Shock", article("1973 · Portland, Oregon", "The winter the pumps ran dry", "Six million barrels a day from abroad, and then the tap closed.", `<p>In October 1973, during the Yom Kippur War, the Arab members of OPEC announced an oil embargo against the United States and other countries that had backed Israel. America was exposed. Domestic production had peaked in 1970, and crude imports had nearly doubled in three years, to 6.2 million barrels a day in 1973.</p><p>By the time the embargo was lifted in March 1974, a barrel of crude that had cost about $3 sold for nearly $12. At the pumps, the shortage showed up as lines. Stations hung out "out of gas" signs, rationed customers to a few gallons, or closed for good when their fuel allocation ran out. In Portland, Oregon, drivers waited for hours, and some reached the pumps only to learn that the car in front had bought the last gallon.</p><p>Oregon was the first state to try odd-even rationing: a car whose plate ended in an odd number could fill up on odd-numbered days, and an even plate on even days. Other states soon followed. Washington asked for Sunday closings and an end to holiday lights, and buyers turned from Detroit's big V8s to small Japanese and German cars.</p>`, "1973-portland-out-of-gas-photo.jpg", "David Falconer / EPA DOCUMERICA, National Archives", true)),
   ],
   [
-    brochure(J("ogs5").src, "#1f5c5a", "Spoke & wire", "SWS Wheels", [["15\"", "Chrome steel"], ["72", "Spokes"], ["4", "Finishes"], ["$89", "Per wheel"]]),
-    productAd(J("vx0q").src, "#d9a521", "#1a1208", "Leather that lasts a lifetime.", "FIEBING'S", "Saddle soap since 1895. Cleans, softens, preserves."),
+    photoPlate("1973-portland-gasoline-line-photo.jpg", "After hours in line, a driver could reach the pumps and learn the car ahead was the last to be served. Portland, Oregon, December 1973.", "David Falconer / EPA DOCUMERICA, National Archives"),
+    sec("Parts &amp; Service", grid4([["1985-goodyear-eagle-radials-ad.jpg", "Goodyear Eagle, 1985"], ["1985-firestone-atx23-ad.jpg", "Firestone ATX 23, 1985"], ["1985-champion-battery-ad.jpg", "Champion Battery, 1985"], ["1985-stp-alugard-ad.jpg", "STP Alugard, 1985"]])),
   ],
   [
-    stickerPage("/experimental/et-fixit.jpg", "He'll Fix It.", "The unofficial mascot of every small-town garage from here to Gdańsk.", "#f1ece0"),
-    classifieds([J("rzyw"), J("gdji"), J("ii1x"), J("em5g"), J("wstq"), J("khml")].map((x) => ({ src: x.thumb, title: x.title })), "Swap Meet"),
+    adPage("1986-mr-goodwrench-ad.jpg", "Mr. Goodwrench, 1986"),
+    sec("Automobiles", spreadHalf("1988-chevy-s10-blazer-spread.jpg", "800/1062", "")),
   ],
   [
-    feature(J("mxzl").src, "Home & Safety", "Fire Protection in the Modern Home", "What every family should know before the winter season.", 4),
-    plate(J("l6q6").src, "Roof access sign, San Francisco. Enamel on steel, maker unknown.", "VII"),
+    spreadHalf("1988-chevy-s10-blazer-spread.jpg", "800/1062", "Chevy S-10 Blazer, 1988"),
+    sec("The Oil Shock", article("1974 · Washington, D.C.", "Fifty-five: the national speed limit", "How a fuel crisis put a federal number on every highway sign in America.", `<p>On November 26, 1973, with the embargo biting, President Nixon asked for a national speed limit of 50 mph for cars and 55 mph for trucks and buses. He pointed to tests showing that cars burned the least fuel between 40 and 50 mph. Several states moved first. New York, New Jersey and Massachusetts dropped to 50, and Oregon and North Carolina to 55.</p><p>Congress settled on a single number. The Emergency Highway Energy Conservation Act, signed on January 2, 1974, set a 55 mph limit for all vehicles. Any state that refused would lose its federal highway money. Before the law, some turnpikes had been posted at 75 or more, and Montana and Nevada had no daytime limit on open highways at all.</p><p>Most drivers ignored it, and radar detectors and CB radios became dashboard regulars. Supporters credited the limit with fewer deaths on the road, and it lasted long after the gas lines were gone. In 1987 Congress allowed 65 mph on rural interstates, and the national limit was repealed in December 1995.</p>`, "1974-oregon-odd-even-rationing-photo.jpg", "David Falconer / EPA DOCUMERICA, National Archives", true)),
   ],
   [
-    productAd(J("rzyw").src, "#22201c", "#efe6cf", "Drop it. Drown it. Drive over it.", "PELICAN", "Protector cases. Guaranteed forever."),
-    plate(J("ii1x").src, "Fire hydrant, Mission District. Last painted, by best estimate, in 1964.", "IX"),
+    sec("Parts &amp; Service", adPage("1986-fox-radar-detector-ad.jpg", "Fox Radar Detector, 1986")),
+    sec("Automobiles", adPage("1985-ford-bronco-ad.jpg", "Ford Bronco II and Bronco, 1985")),
   ],
   [
-    stickerPage("/experimental/et-onway.jpg", "On the Way to E.T. Garage", "Reader submission. Found on the tailgate of an XJ somewhere off Route 66.", "#e7ddc4"),
-    feature(J("25xx").src, "Workshop", "Tools That Outlive Us", "The staple gun your grandfather bought will be working long after you're gone.", 1),
+    adPage("1986-isuzu-pup-ad.jpg", "Isuzu P'UP, 1986"),
+    spreadHalf("1986-ford-ranger-supercab-ad.jpg", "800/1078", ""),
   ],
   [
-    classifieds([J("62zt"), J("zhd0"), J("e35i"), J("xo8k"), J("y9wk"), J("llrm")].map((x) => ({ src: x.thumb, title: x.title })), "Trading Post"),
-    brochure(J("svvy").src, "#2b3a63", "Fly the friendly skies", "Coast Air", [["747", "Jumbo jet"], ["12", "Daily departures"], ["1st", "Class lounge"], ["$199", "One way"]]),
+    spreadHalf("1986-ford-ranger-supercab-ad.jpg", "800/1078", "Ford Ranger SuperCab, 1986"),
+    sec("Roadside", article("1985 · Williams, Arizona", "End of the Mother Road", "Bypassed town by town, then taken off the federal map in 1985.", `<p>U.S. Route 66 was commissioned on November 11, 1926. It ran 2,448 miles from Chicago through Missouri, Kansas, Oklahoma, Texas, New Mexico and Arizona to Santa Monica, California. In 1938 it became the first U.S. highway to be paved from end to end. Dust Bowl families drove it west in the 1930s, and John Steinbeck called it the Mother Road.</p><p>The Interstate system took it apart piece by piece. By 1970 Interstate 55 and Interstate 44 had replaced most of the route from Chicago to Oklahoma City. In 1979 the highway officials' association moved the western end of 66 back to Sanders, Arizona, and through Arizona the old road ran beside Interstate 40. Williams, Arizona, was the last town on the route to be bypassed.</p><p>In 1985 the American Association of State Highway and Transportation Officials took U.S. 66 off the federal highway system for good. Parts became business loops, state roads or county lanes, and some were simply abandoned. Two years later Arizona started the first Route 66 association to save what was left, and Missouri and Illinois soon followed.</p>`, "1972-route-66-roadside-shops-photo.jpg", "Lyntha Scott Eiler / EPA DOCUMERICA, National Archives", true)),
   ],
   [
-    productAd(J("k3pv").src, "#f2c21b", "#1b1410", "Tough on stains. Easy on you.", "TIDE", "Ask your grocer about the new family size."),
-    mainStreet,
+    photoPlate("1972-route-66-hitchhiker-photo.jpg", "A hitchhiker and his dog Tripper on U.S. 66 near Topock, Arizona, where the highway crossed the Colorado River. May 1972.", "Charles O'Rear / EPA DOCUMERICA, National Archives"),
+    sec("Gas &amp; Oil", grid4([["1972-quaker-state-motor-oil-ad.jpg", "Quaker State, 1972"], ["1973-du-quoin-gas-station-photo.jpg", "Du Quoin, Illinois, 1973"], ["1977-sk-tools-ad.jpg", "S-K Tools, 1977"], ["1974-united-airlines-747-ad.jpg", "United Airlines, 1974"]])),
   ],
 ];
 
@@ -401,10 +447,10 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
           <div class="xp-page xp-base-right paper is-right">
             <div class="pg pg-directory">
               <div class="cl-head ms-cl"><span>Shopper's Guide</span><span>Auto · Food · Fun</span></div>
-              <div class="dir-text ms-row">
-                <div class="ms-ad ms-suds"><b>Suds-O-Matic</b><span>Coin laundry</span><i class="ms-bubbles"></i><em>Wash 10¢ · Dry 5¢</em><small>Open 7 to 11 · 7 days</small></div>
-                <div class="ms-ad ms-bowl"><span>Fenwick's</span><b>Bowl-O-Rama</b><svg class="ms-pin" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 2c-6 0-8 6-7 12 1 5 3 8 2 12-2 7-9 14-9 28 0 12 5 22 14 22s14-10 14-22c0-14-7-21-9-28-1-4 1-7 2-12 1-6-1-12-7-12z" fill="#f6ecd6"/><rect x="22" y="18" width="16" height="3" fill="#c8372d"/><rect x="21" y="23" width="18" height="3" fill="#c8372d"/></svg><em>24 lanes · Air conditioned</em><small>Family night Tuesday</small></div>
-                <div class="ms-ad ms-donut"><b>Dot's</b><span>Donuts</span><i class="ms-dnut"></i><em>Hot at 5 a.m.</em><small>Dozen 49¢</small></div>
+              <div class="dir-text ms-row ms-real">
+                <figure><img src="/garage/archive/1961-mobil-gasoline-ad.jpg" alt="Mobil gasoline ad, 1961" /><figcaption>Mobil, 1961</figcaption></figure>
+                <figure><img src="/garage/archive/1954-mopar-parts-ad.jpg" alt="Mopar Parts ad, 1954" /><figcaption>Mopar Parts, 1954</figcaption></figure>
+                <figure><img src="/garage/archive/1953-greyhound-ad.jpg" alt="Greyhound ad, 1953" /><figcaption>Greyhound, 1953</figcaption></figure>
               </div>
               <div class="xp-adslot" id="xp-adslot">
                 <!-- THE AD lives in the hero in the HTML (crawlers, no-JS); the intro script moves it in here -->
@@ -939,6 +985,73 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .ct-list b { font-family: "Anton", sans-serif; font-weight: 400; }
       .ct-note { font-size: 2.1cqw; columns: 2; column-gap: 3cqw; text-align: justify; opacity: .85; flex: 1; overflow: hidden; }
 
+
+      /* ---------- 1980s ad realism ---------- */
+      .paper { --bg: #f6f3ec; background-color: #f6f3ec; }
+      .folio { font-family: "Libre Franklin", sans-serif; font-weight: 700; font-size: 1.45cqw; letter-spacing: .12em; opacity: .7; }
+      .ht img { filter: saturate(1.08) contrast(1.04); }
+      .kicker { font-family: "Libre Franklin", sans-serif; font-weight: 900; letter-spacing: .16em; font-size: 1.9cqw; color: #b3261e; border-bottom: .25cqw solid #161616; }
+      .h-serif { font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: 9.6cqw; line-height: .9; letter-spacing: -.035em; }
+      .deck { font-family: "EB Garamond", Georgia, serif; font-style: italic; font-weight: 500; font-size: 3.5cqw; line-height: 1.15; }
+      .body { font-family: "EB Garamond", Georgia, serif; font-weight: 500; font-size: 2.05cqw; line-height: 1.28; }
+      .cols3 { column-rule: .12cqw solid rgba(0,0,0,.3); }
+      .dropcap > p:first-child::first-letter { font-family: "EB Garamond", serif; font-weight: 600; font-size: 8.4cqw; }
+      .feature-img { height: 38cqh; margin: 0 -6.5cqw; background: linear-gradient(180deg, #d9d2c3, #b9b0a0); display: grid; place-items: center; padding: 3cqw; }
+      .feature-img { position: relative; flex: none; display: block; padding: 0; }
+      .feature-img img { position: absolute; inset: 3cqw 8cqw; width: calc(100% - 16cqw); height: calc(100% - 6cqw); object-fit: contain; filter: drop-shadow(0 1.6cqw 1.6cqw rgba(0,0,0,.35)) saturate(1.08); }
+      .st-wrap { position: relative; }
+      .pg-sticker .st-wrap img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 4cqw); max-height: calc(100% - 4cqw); }
+      .cl-item p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: none; }
+      .pg-plate { background: radial-gradient(ellipse at 50% 38%, #4b4844 0%, #1f1d1b 60%, #0b0a09 100%); }
+      .pg-plate .ht img { filter: drop-shadow(0 2cqw 2.4cqw rgba(0,0,0,.6)) saturate(1.05); }
+      .plate-cap { font-family: "EB Garamond", serif; font-size: 2.5cqw; border-top-width: .15cqw; }
+      .plate-cap b { font-family: "Libre Franklin", sans-serif; font-weight: 900; font-style: normal; font-size: 1.8cqw; letter-spacing: .12em; margin-right: .6em; }
+      .pg-sticker .st-wrap img { transform: rotate(-2deg); box-shadow: 0 .4cqw .6cqw rgba(0,0,0,.25), 0 2cqw 3cqw rgba(0,0,0,.18); }
+      .cl-item b { font-family: "Libre Franklin", sans-serif; font-weight: 900; font-size: 2.3cqw; letter-spacing: 0; }
+      .cl-item p { font-family: "EB Garamond", serif; font-size: 1.75cqw; line-height: 1.2; }
+      .ct-title { font-family: "EB Garamond", serif; font-weight: 600; font-style: normal; letter-spacing: -.04em; }
+      .ct-list { font-family: "EB Garamond", serif; font-weight: 500; }
+      .ct-list b { font-family: "Libre Franklin", sans-serif; font-weight: 900; }
+
+      /* ---------- archive anthology pages ---------- */
+      .pg-book { background: #f7f6f2; padding: 5.5cqw 5.5cqw 8cqw; gap: 1.2cqw; }
+      .bk-img { position: relative; flex: 1; min-height: 0; }
+      .bk-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: saturate(1.04); }
+      .bk-cap, .ms-real figcaption { font-family: "EB Garamond", serif; font-style: italic; font-weight: 500; font-size: 1.8cqw; color: #3a3833; }
+      .bk-folio { justify-content: space-between; font-family: "Libre Franklin", sans-serif; font-weight: 700; font-size: 1.5cqw; letter-spacing: .02em; text-transform: none; }
+      .pg-spread .sp-wrap { flex: 1; min-height: 0; display: flex; align-items: flex-start; }
+      .pg-spread.is-l { padding-right: 0; }
+      .pg-spread.is-r { padding-left: 0; }
+      .pg-spread.is-l .sp-wrap { justify-content: flex-end; }
+      .pg-spread.is-r .sp-wrap { justify-content: flex-start; }
+      .pg-spread.is-r .bk-cap { padding-left: 5.5cqw; }
+      .sp-box { position: relative; height: 100%; max-width: 100%; overflow: hidden; }
+      .sp-box img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: fill; }
+      .pg-spread.is-l .sp-box img { left: 0; }
+      .pg-spread.is-r .sp-box img { right: 0; }
+      .pg-grid4 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.4cqw 3cqw; }
+      .pg-grid4 figure { display: flex; flex-direction: column; gap: .8cqw; min-height: 0; }
+      .pg-grid4 .bk-cap { font-size: 1.6cqw; }
+      .pg-article { background: #f7f6f2; }
+      .ar-photo { margin: 0 -6.5cqw; flex: none; }
+      .ar-photo img { display: block; width: 100%; height: 42cqh; object-fit: cover; filter: saturate(1.05) contrast(1.03); }
+      .ar-photo figcaption { font-family: "Libre Franklin", sans-serif; font-size: 1.25cqw; letter-spacing: .02em; text-align: right; padding: .6cqw 6.5cqw 0; opacity: .7; }
+      .pg-article .body { font-size: 1.95cqw; }
+      .pg-photo { background: #f7f6f2; padding: 5.5cqw 5.5cqw 8cqw; gap: 1.6cqw; }
+      .ph-img { position: relative; flex: 1; min-height: 0; }
+      .ph-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .ph-cap { font-family: "EB Garamond", serif; font-style: italic; font-size: 2.2cqw; line-height: 1.25; }
+      .ph-cap span { display: block; font-family: "Libre Franklin", sans-serif; font-style: normal; font-size: 1.3cqw; opacity: .7; margin-top: .4cqw; }
+      .pg-directory .ms-real { display: grid; grid-template-columns: 1.4fr .8fr .55fr; gap: 1.6cqw; align-items: start; }
+      .ms-real figure { display: flex; flex-direction: column; gap: .5cqw; }
+      .ms-real img { width: 100%; height: 26cqw; object-fit: cover; object-position: 50% 0; border: .2cqw solid #161616; }
+      .ms-real figcaption { font-size: 1.4cqw; }
+
+      .ar-photo.is-cutout { background: linear-gradient(180deg, #c9d3d8 0%, #e9e2d2 70%, #cdbfa6 100%); }
+      .ar-photo.is-cutout img { object-fit: contain; padding: 2cqw 0; filter: drop-shadow(0 1.4cqw 1cqw rgba(40,30,20,.4)) saturate(1.05); }
+      .ct-note { font-family: "EB Garamond", serif; font-size: 1.95cqw; line-height: 1.28; opacity: 1; }
+      .ct-note h3 { column-span: all; font-family: "Libre Franklin", sans-serif; font-weight: 900; font-size: 1.9cqw; letter-spacing: .12em; text-transform: uppercase; color: #b3261e; margin-bottom: 1cqw; }
+      .ct-note p + p { text-indent: 1em; }
       /* ---------- Main Street display ads (final spread) ---------- */
       .pg-mainst { --bg: #f3f1ea; gap: 1.6cqw; }
       .ms-head, .ms-cl { display: flex; justify-content: space-between; align-items: end; border-top: 1.2cqw solid; border-bottom: .4cqw solid; padding: 1.2cqw 0; font-family: "Anton", sans-serif; text-transform: uppercase; }
