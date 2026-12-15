@@ -111,30 +111,31 @@ const bookFolio = (side: "l" | "r") => {
     : `<div class="folio bk-folio"><span>${section}</span><span>${n}</span></div>`;
 };
 const sec = (name: string, t: Tpl): Tpl => (side) => { section = name; return t(side); };
-const adPage = (f: string, cap: string): Tpl => (side) => `
-  <div class="pg pg-book">
-    <div class="bk-img"><img src="${A(f)}" alt="${cap}" decoding="async"></div>
-    <div class="bk-cap">${cap}</div>
-    ${bookFolio(side)}
-  </div>`;
-const spreadHalf = (f: string, ar: string, cap: string): Tpl => (side) => `
-  <div class="pg pg-book pg-spread is-${side}">
-    <div class="sp-wrap"><div class="sp-box" style="aspect-ratio:${ar}"><img src="${A(f)}" alt="${cap}" decoding="async"></div></div>
-    <div class="bk-cap">${side === "r" ? cap : "&nbsp;"}</div>
-    ${bookFolio(side)}
-  </div>`;
+// full-bleed ads: the ad fills the page edge to edge (no caption, no folio, like a real magazine ad page)
+const adPage = (f: string, cap: string): Tpl => (side) => { pageNo++; return `
+  <div class="pg pg-bleed">
+    <img src="${A(f)}" alt="${cap}" decoding="async">
+  </div>`; };
+// one ad across both pages: the image is two pages wide, each half shows its side
+const spreadHalf = (f: string, _ar: string, cap: string): Tpl => (side) => { pageNo++; return `
+  <div class="pg pg-bleed pg-bleed2 is-${side}">
+    <img src="${A(f)}" alt="${cap}" decoding="async">
+  </div>`; };
 const grid4 = (items: [string, string][]): Tpl => (side) => `
   <div class="pg pg-book pg-grid4">
     ${items.map(([f, c]) => `<figure><div class="bk-img"><img src="${A(f)}" alt="${c}" decoding="async"></div><figcaption class="bk-cap">${c}</figcaption></figure>`).join("")}
     ${bookFolio(side)}
   </div>`;
 const article = (kicker: string, title: string, deck: string, body: string, photo: string, credit: string, srcImg = true): Tpl => (side) => `
-  <div class="pg pg-article">
-    <div class="kicker">${kicker}</div>
-    <h2 class="h-serif">${title}</h2>
-    <p class="deck">${deck}</p>
-    <figure class="ar-photo${srcImg ? "" : " is-cutout"}"><img src="${srcImg ? A(photo) : photo}" alt="" decoding="async"><figcaption>${credit}</figcaption></figure>
-    <div class="cols3 body dropcap">${body}</div>
+  <div class="pg pg-article2">
+    <figure class="a2-photo${srcImg ? "" : " is-cutout"}"><img src="${srcImg ? A(photo) : photo}" alt="" decoding="async"></figure>
+    <div class="a2-credit">${credit}</div>
+    <header class="a2-head">
+      <div class="a2-kicker">${kicker}</div>
+      <h2 class="a2-title">${title}</h2>
+      <p class="a2-deck">${deck}</p>
+    </header>
+    <div class="a2-body">${body.replace(/<\/p>\s*$/, ' <span class="a2-end">■</span></p>')}</div>
     ${bookFolio(side)}
   </div>`;
 const photoPlate = (f: string, cap: string, credit: string): Tpl => (side) => `
@@ -1029,6 +1030,25 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .sp-box img { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: fill; }
       .pg-spread.is-l .sp-box img { left: 0; }
       .pg-spread.is-r .sp-box img { right: 0; }
+      .pg-bleed { padding: 0; background: #161616; overflow: hidden; }
+      .pg-bleed img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.04); }
+      .pg-bleed2 img { width: 200%; max-width: none; }
+      .pg-bleed2.is-l img { left: 0; right: auto; }
+      .pg-bleed2.is-r img { left: auto; right: 0; }
+      /* ---------- articles: clean editorial layout ---------- */
+      .pg-article2 { background: #f7f6f2; padding: 0 6.5cqw 8cqw; gap: 0; }
+      .a2-photo { margin: 0 -6.5cqw; height: 52cqw; flex: none; position: relative; overflow: hidden; background: #e6e1d6; }
+      .a2-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+      .a2-photo.is-cutout img { object-fit: contain; padding: 4cqw 6.5cqw; filter: drop-shadow(0 .8cqw 1.2cqw rgba(0,0,0,.18)); }
+      .a2-credit { font-family: "Libre Franklin", sans-serif; font-size: 1.15cqw; letter-spacing: .02em; color: #77736a; text-align: right; padding-top: .8cqw; }
+      .a2-head { padding: 3.2cqw 0 2.6cqw; border-bottom: .12cqw solid #161616; margin-bottom: 2.8cqw; }
+      .a2-kicker { font-family: "Libre Franklin", sans-serif; font-weight: 800; font-size: 1.45cqw; letter-spacing: .2em; text-transform: uppercase; color: #b3261e; margin-bottom: 1.6cqw; }
+      .a2-title { font-family: "EB Garamond", Georgia, serif; font-weight: 600; font-size: 7cqw; line-height: .98; letter-spacing: -.025em; color: #161616; }
+      .a2-deck { font-family: "EB Garamond", Georgia, serif; font-style: italic; font-weight: 500; font-size: 2.55cqw; line-height: 1.25; color: #3a3833; margin-top: 1.4cqw; max-width: 88%; }
+      .a2-body { flex: 1; min-height: 0; overflow: hidden; columns: 3; column-gap: 2.8cqw; font-family: "EB Garamond", Georgia, serif; font-weight: 500; font-size: 1.88cqw; line-height: 1.4; color: #222; text-align: left; hyphens: auto; -webkit-hyphens: auto; }
+      .a2-body p + p { text-indent: 1.2em; }
+      .a2-body > p:first-child::first-letter { float: left; font-weight: 600; font-size: 5.6cqw; line-height: .82; padding: .45cqw .8cqw 0 0; color: #161616; }
+      .a2-end { font-size: .7em; color: #b3261e; }
       .pg-grid4 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 2.4cqw 3cqw; }
       .pg-grid4 figure { display: flex; flex-direction: column; gap: .8cqw; min-height: 0; }
       .pg-grid4 .bk-cap { font-size: 1.6cqw; }
