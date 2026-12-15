@@ -110,6 +110,8 @@ const bookFolio = (side: "l" | "r") => {
     ? `<div class="folio bk-folio"><span>${n}</span><span>${section}</span></div>`
     : `<div class="folio bk-folio"><span>${section}</span><span>${n}</span></div>`;
 };
+// easter egg / wear overlay injected into a page template (before its closing tag)
+const extra = (html: string, t: Tpl): Tpl => (side) => t(side).replace(/<\/div>\s*$/, `${html}</div>`);
 const sec = (name: string, t: Tpl): Tpl => (side) => { section = name; return t(side); };
 const adPage = (f: string, cap: string): Tpl => (side) => `
   <div class="pg pg-book">
@@ -210,7 +212,7 @@ const leafTpls: [Tpl, Tpl][] = [
     sec("Radio &amp; TV", article("1954 · Indianapolis", "A radio for your pocket", "The Regency TR-1 put four transistors in a shirt pocket for $49.95, and the world never went back to tubes.", `<p>Bell Labs built the first working transistor in 1947. Seven years later there were still almost none in American homes, outside hearing aids, because a transistor cost about $20 while a vacuum tube cost $1. In 1954 Texas Instruments, which made the transistors, went looking for a radio maker to prove they could sell to the public. RCA, Philco and Emerson all said no.</p><p>A small Indianapolis firm, I.D.E.A., said yes. Its Regency division announced the TR-1 on October 18, 1954, and put it on sale in New York and Los Angeles on November 1. Engineers cut the design down to four germanium transistors, which kept the price at $49.95. An earphone was $7.50 extra.</p><p>The TR-1 measured about 3 by 5 by 1¼ inches and weighed 12 ounces with its 22.5-volt battery, which lasted 20 to 30 hours. It came in black, bone white, mandarin red or cloud gray, and its dial marked the CONELRAD civil-defence frequencies. About 150,000 were sold. The industrial design won an award, and the Museum of Modern Art showed it in Paris in 1955.</p>`, "/garage/archive/1954-regency-tr1-radio-newspaper-ad.jpg", "Regency TR-1 newspaper advertisement, Goodman Jewelers, 1954", false)),
   ],
   [
-    adPage("1960-motorola-transistor-radio-ad.jpg", "Motorola 6-Transistor Radio, 1960"),
+    extra(`<span class="pencil" aria-hidden="true">kocham Kikusię ♥</span>`, adPage("1960-motorola-transistor-radio-ad.jpg", "Motorola 6-Transistor Radio, 1960")),
     sec("Automobiles", spreadHalf("1988-nissan-hardbody-4x4-spread.jpg", "800/1096", "")),
   ],
   [
@@ -223,7 +225,7 @@ const leafTpls: [Tpl, Tpl][] = [
   ],
   [
     photoPlate("1973-portland-gasoline-line-photo.jpg", "After hours in line, a driver could reach the pumps and learn the car ahead was the last to be served. Portland, Oregon, December 1973.", "David Falconer / EPA DOCUMERICA, National Archives"),
-    sec("Parts &amp; Service", grid4([["1985-goodyear-eagle-radials-ad.jpg", "Goodyear Eagle, 1985"], ["1985-firestone-atx23-ad.jpg", "Firestone ATX 23, 1985"], ["1985-champion-battery-ad.jpg", "Champion Battery, 1985"], ["1985-stp-alugard-ad.jpg", "STP Alugard, 1985"]])),
+    sec("Parts &amp; Service", extra(`<span class="rstamp" aria-hidden="true">Kocham<br>Kikusię<small>Archive copy · Do not remove</small></span>`, grid4([["1985-goodyear-eagle-radials-ad.jpg", "Goodyear Eagle, 1985"], ["1985-firestone-atx23-ad.jpg", "Firestone ATX 23, 1985"], ["1985-champion-battery-ad.jpg", "Champion Battery, 1985"], ["1985-stp-alugard-ad.jpg", "STP Alugard, 1985"]]))),
   ],
   [
     adPage("1986-mr-goodwrench-ad.jpg", "Mr. Goodwrench, 1986"),
@@ -238,7 +240,7 @@ const leafTpls: [Tpl, Tpl][] = [
     sec("Automobiles", adPage("1985-ford-bronco-ad.jpg", "Ford Bronco II and Bronco, 1985")),
   ],
   [
-    adPage("1986-isuzu-pup-ad.jpg", "Isuzu P'UP, 1986"),
+    extra(`<span class="pencil pencil-b" aria-hidden="true">K.K. ♥ kocham Kikusię</span>`, adPage("1986-isuzu-pup-ad.jpg", "Isuzu P'UP, 1986")),
     spreadHalf("1986-ford-ranger-supercab-ad.jpg", "800/1078", ""),
   ],
   [
@@ -360,6 +362,10 @@ const wearFine = svgNoise(0.9, 2, 7, "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 16 
 const wearBlotch = svgNoise(0.05, 3, 11, "0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 22 -5.2", 900);
 // dirt / stains
 const dirt = svgNoise(0.01, 4, 21, "0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.05  0 0 0 -1.6 0.82", 900);
+// vintage paper: soft even grain + gentle cloudy mottling (no stains)
+const pgrain = svgNoise(0.75, 3, 17, "0 0 0 0 0.36  0 0 0 0 0.33  0 0 0 0 0.29  0.9 0 0 0 -0.3", 360);
+const mottle = svgNoise(0.012, 4, 41, "0 0 0 0 0.55  0 0 0 0 0.51  0 0 0 0 0.45  0.7 0 0 0 -0.28", 900);
+const ghost = svgNoise(0.018, 2, 9, "0 0 0 0 0.937  0 0 0 0 0.922  0 0 0 0 0.886  0 0 0 -6 3.6", 700);
 const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1.2 0 0 0 0.62", 600);
 ---
 
@@ -437,12 +443,13 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       gtag('config', 'G-7KGSVQG4D8');
     </script>
   </head>
-  <body class="xp-loading" style={`--grain:${grain};--wearFine:${wearFine};--wearBlotch:${wearBlotch};--dirt:${dirt};--fibers:${fibers};--star:polygon(${star})`}>
+  <body class="xp-loading" style={`--grain:${grain};--wearFine:${wearFine};--wearBlotch:${wearBlotch};--dirt:${dirt};--fibers:${fibers};--pgrain:${pgrain};--mottle:${mottle};--ghost:${ghost};--star:polygon(${star})`}>
     <!-- ===================== PRELOADER STAGE ===================== -->
     <div class="xp-stage" id="xp-stage" aria-hidden="true">
       <div class="xp-scene" id="xp-scene">
         <div class="xp-book" id="xp-book">
           <div class="xp-shadow"></div>
+          <Fragment set:html={"<!-- KOCHAM KIKUSIĘ -->"} />
           <div class="xp-page xp-base-left paper is-left" id="xp-base-left" set:html={baseLeft} />
           <div class="xp-page xp-base-right paper is-right">
             <div class="pg pg-directory">
@@ -455,6 +462,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
               <div class="xp-adslot" id="xp-adslot">
                 <!-- THE AD lives in the hero in the HTML (crawlers, no-JS); the intro script moves it in here -->
               </div>
+              <div class="slug" aria-hidden="true">Printed in U.S.A. · Kocham Kikusię · 4-K-1-K</div>
               <div class="folio"><span>{ISSUE}</span><span>{MAG}</span><span>{finalRightNo}</span></div>
             </div>
           </div>
@@ -650,6 +658,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
     </div>
 
     <script>
+      console.log("%cKOCHAM KIKUSIĘ", "font:900 16px sans-serif;color:#b2261e");
       const params = new URLSearchParams(location.search);
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let rate = Math.max(0.05, Number(params.get("speed")) || 1);
@@ -1052,6 +1061,52 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .ct-note { font-family: "EB Garamond", serif; font-size: 1.95cqw; line-height: 1.28; opacity: 1; }
       .ct-note h3 { column-span: all; font-family: "Libre Franklin", sans-serif; font-weight: 900; font-size: 1.9cqw; letter-spacing: .12em; text-transform: uppercase; color: #b3261e; margin-bottom: 1cqw; }
       .ct-note p + p { text-indent: 1em; }
+
+      /* ---------- vintage grunge (aged paper, wear, easter eggs) ---------- */
+      .paper::after {
+        display: block; z-index: 7; mix-blend-mode: multiply; opacity: .55;
+        background:
+          var(--pgrain) 0 0 / 360px 360px,
+          var(--mottle) var(--fx, 0) var(--fy, 0) / 900px 900px,
+          radial-gradient(ellipse 130% 105% at 50% 45%, transparent 70%, rgba(120,110,95,.14) 100%);
+      }
+      .paper.is-right::after { --fx: -340px; --fy: -170px; }
+      .xp-leaf:nth-child(3n) .paper::after { --fx: -610px; --fy: -420px; }
+      /* faint newsprint show-through from the other side of the sheet (under the content) */
+      .pg-book, .pg-article, .pg-photo, .pg-directory {
+        background:
+          var(--ghost) var(--fx, 0) 0 / 700px 700px,
+          repeating-linear-gradient(180deg, rgba(70,64,55,.045) 0 .5cqw, transparent .5cqw 1.45cqw) 5cqw 4cqw / calc(100% - 10cqw) calc(100% - 8cqw) no-repeat,
+          #efebe2;
+      }
+      .bk-img img, .sp-box img, .ph-img img, .ar-photo img, .ms-real img, .pg-grid4 img { filter: sepia(.14) saturate(.9) contrast(1.04); }
+      .ar-photo.is-cutout img { filter: drop-shadow(0 1.4cqw 1cqw rgba(40,30,20,.4)) sepia(.2) saturate(.9); }
+      .paper { --bg: #efebe2; background-color: #efebe2; }
+      .body, .deck, .h-serif, .bk-cap, .ct-list, .ct-note { text-shadow: 0 0 .03cqw rgba(20,16,10,.3); }
+      /* microprint along the gutter, every page */
+      .pg::before {
+        content: "KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ · KOCHAM KIKUSIĘ";
+        position: absolute; top: 0; bottom: 0; width: 1.4cqw; overflow: hidden; white-space: nowrap; z-index: 9; pointer-events: none;
+        writing-mode: vertical-rl; font: 700 .85cqw/1.4cqw "Libre Franklin", sans-serif; letter-spacing: .3em; color: rgba(30,25,18,.28);
+      }
+      .is-left .pg::before { right: .5cqw; }
+      .is-right .pg::before { left: .5cqw; transform: rotate(180deg); }
+      .pencil {
+        position: absolute; z-index: 9; right: 6cqw; top: 1.4cqw; transform: rotate(-4deg);
+        font: italic 500 2.6cqw/1 "EB Garamond", serif; color: rgba(70,70,78,.62); letter-spacing: .02em;
+        text-shadow: .08cqw 0 rgba(70,70,78,.25);
+      }
+      .pencil-b { right: auto; left: 7cqw; top: auto; bottom: 4.6cqw; transform: rotate(3deg); font-size: 2.2cqw; }
+      .rstamp {
+        position: absolute; z-index: 9; right: 4cqw; bottom: 9cqw; transform: rotate(-11deg);
+        border: .45cqw solid rgba(178,38,30,.72); border-radius: 1cqw; padding: 1cqw 2cqw;
+        font: 900 3.2cqw/1 "Libre Franklin", sans-serif; text-transform: uppercase; letter-spacing: .08em; text-align: center;
+        color: rgba(178,38,30,.72); mix-blend-mode: multiply;
+        -webkit-mask: var(--wearBlotch) 0 0 / 300px 300px, var(--wearFine) 0 0 / 120px 120px; -webkit-mask-composite: source-in;
+        mask: var(--wearBlotch) 0 0 / 300px 300px intersect, var(--wearFine) 0 0 / 120px 120px;
+      }
+      .rstamp small { display: block; font-size: 1.1cqw; letter-spacing: .14em; margin-top: .6cqw; border-top: .2cqw solid; padding-top: .5cqw; }
+      .slug { font: 700 .95cqw/1 "Libre Franklin", sans-serif; letter-spacing: .2em; text-transform: uppercase; opacity: .45; text-align: center; margin-top: -.6cqw; }
       /* ---------- Main Street display ads (final spread) ---------- */
       .pg-mainst { --bg: #f3f1ea; gap: 1.6cqw; }
       .ms-head, .ms-cl { display: flex; justify-content: space-between; align-items: end; border-top: 1.2cqw solid; border-bottom: .4cqw solid; padding: 1.2cqw 0; font-family: "Anton", sans-serif; text-transform: uppercase; }
@@ -1116,7 +1171,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       .pg-directory .dir-text { flex: 1; min-height: 0; }
       .pg-directory .dir-text p { text-indent: 0; margin-bottom: 1cqw; }
       .xp-adslot {
-        position: relative; flex: none; align-self: center;
+        position: relative; z-index: 10; flex: none; align-self: center;
         width: min(100%, calc(60cqh * var(--vr, 1.7778)));
         aspect-ratio: var(--vr, 1.7778);
         overflow: hidden;
