@@ -1,4 +1,123 @@
 [
-  { "id": "0001", "decade": "1960s", "type": "Photograph", "process": "Gelatin silver print", "px": [1579, 2293], "dpi": 600 },
-  { "id": "0002", "decade": "1970s", "type": "Photograph", "process": "Gelatin silver print, deckled edge", "px": [1478, 2149], "dpi": 600 }
+  {
+    "id": "0001",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      1579,
+      2293
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0002",
+    "decade": "1970s",
+    "type": "Photograph",
+    "process": "Gelatin silver print, deckled edge",
+    "px": [
+      1478,
+      2149
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0003",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2077,
+      3237
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0004",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      1772,
+      2547
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0005",
+    "decade": "1960s",
+    "type": "Letter",
+    "process": "Ink on paper",
+    "px": [
+      3670,
+      4703
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0006",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2188,
+      1485
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0008",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      1457,
+      2129
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0009",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2175,
+      1461
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0010",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2105,
+      1510
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0011",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2105,
+      1489
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0012",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      1350,
+      2089
+    ],
+    "dpi": 600
+  }
 ]
