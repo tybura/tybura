@@ -1,0 +1,286 @@
+---
+import items from "../data/archive.json";
+const title = "Archive · tybura.com";
+const description = "Found family photographs and prints, scanned front and back.";
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/png" href="/tybura-favicon-new.png" />
+  <link rel="canonical" href="https://www.tybura.com/archive" />
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="624012a1-ebf7-4ac3-ad93-852f63cc5402"></script>
+  <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-7KGSVQG4D8"></script>
+  <script is:inline>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-7KGSVQG4D8');
+  </script>
+  <style is:global>
+    :root {
+      --grey: #efefef; --rule: #d2d2d2; --row1: #b4b4b4; --row2: #c3c3c3; --ink: #1a1a1a; --mute: #6d6d6d;
+      --paper: #f7f6f2;
+      --cols: 64px 92px minmax(150px,1.3fr) minmax(110px,1fr) minmax(200px,1.6fr) minmax(130px,1fr) minmax(170px,1.2fr) minmax(110px,1fr);
+      --mono: courier, "Courier New", monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { background: var(--grey); color: var(--ink); font: 11px/1.35 var(--mono); }
+    body[data-view="collage"] { background: var(--paper); }
+    button { font: inherit; color: inherit; border: 0; cursor: pointer; }
+    a { color: inherit; }
+
+    /* ---------- chrome (buttons) ---------- */
+    .chrome { position: fixed; top: 8px; left: 8px; z-index: 30; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+    .chrome .row { display: flex; gap: 2px; }
+    .btn { background: #c9c9c9; padding: 4px 8px; white-space: nowrap; }
+    .btn:hover, .btn.on { background: #fff; }
+    .btn.label { background: #d9d9d9; cursor: default; }
+    .home { position: fixed; top: 8px; right: 8px; z-index: 30; }
+
+    /* ---------- index view ---------- */
+    .index { display: none; min-height: 100vh; position: relative; padding-top: 68px; }
+    body[data-view="index"] .index { display: block; }
+    .grid { display: grid; grid-template-columns: var(--cols); }
+    .rules { position: fixed; inset: 0; pointer-events: none; padding: 0 0; }
+    .rules span { border-left: 1px solid var(--rule); }
+    .rules span:first-child { border-left: 0; }
+    .thead { position: sticky; top: 68px; z-index: 5; }
+    .index::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 68px; background: var(--grey); z-index: 4; }
+    .thead button { text-align: left; margin: 0 4px 6px; padding: 4px 6px; background: rgba(255,255,255,.75); display: flex; justify-content: space-between; }
+    .thead button i { font-style: normal; color: var(--mute); }
+    .thead button.sorted i { color: var(--ink); }
+    .tbody { position: relative; }
+    .tr { display: grid; grid-template-columns: var(--cols); cursor: pointer; background: var(--row1); color: #333; text-decoration: none; }
+    .tr:nth-child(even) { background: var(--row2); }
+    .tr:hover { background: #f4f4f4; color: #000; font-weight: bold; }
+    .tr span { padding: 6px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 1px solid rgba(255,255,255,.35); }
+    .tr span:first-child { border-left: 0; }
+    .count { padding: 10px 8px; color: var(--mute); position: relative; }
+    .peek { position: fixed; z-index: 40; width: 170px; pointer-events: none; opacity: 0; transition: opacity .12s; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+
+    /* ---------- collage view ---------- */
+    .collage { display: none; min-height: 100vh; padding: 70px 2vw 140px; }
+    body[data-view="collage"] .collage { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-around; gap: 3vw 2vw; }
+    .piece { display: block; text-decoration: none; color: var(--mute); font-size: 9px; letter-spacing: .02em; }
+    .piece img { display: block; width: 100%; height: auto; box-shadow: 0 1px 2px rgba(0,0,0,.18), 0 8px 22px rgba(0,0,0,.08); transition: transform .25s; }
+    .piece:hover img { transform: translateY(-3px); }
+    .piece .dims { margin-bottom: 4px; }
+    .piece .foot { display: flex; justify-content: space-between; margin-top: 5px; }
+    .piece:hover .foot b { color: var(--ink); }
+    .piece b { font-weight: normal; }
+    .wordmark { display: none; position: fixed; inset: 0; z-index: 20; pointer-events: none; place-items: center; mix-blend-mode: difference; }
+    body[data-view="collage"] .wordmark { display: grid; }
+    .wordmark span { font: bold clamp(40px, 8vw, 120px)/.9 var(--mono); letter-spacing: -.06em; color: #fff; text-transform: lowercase; }
+    .scale { display: none; position: fixed; left: 8px; bottom: 8px; z-index: 30; background: #fff; padding: 4px 8px; align-items: center; gap: 8px; }
+    body[data-view="collage"] .scale { display: flex; }
+    .scale input { width: 120px; accent-color: #000; }
+
+    /* ---------- item overlay ---------- */
+    .item { position: fixed; inset: 0; z-index: 50; background: #bdbdbd; display: none; }
+    .item.open { display: block; }
+    .item .rules span { border-color: #cdcdcd; }
+    .item .bar { position: absolute; top: 8px; left: 8px; display: flex; gap: 2px; z-index: 2; }
+    .item .bar .btn { background: #fff; }
+    .item .bar .btn:hover { background: #e9e9e9; }
+    .stage { position: absolute; inset: 44px 0 64px; display: grid; place-items: center; perspective: 2600px; }
+    .window { background: #fff; padding: 0 1px 1px; box-shadow: 0 2px 0 rgba(0,0,0,.08); display: flex; flex-direction: column; max-height: 100%; }
+    .window .tb { display: flex; justify-content: space-between; gap: 24px; padding: 4px 6px; background: #ececec; border-bottom: 1px solid #ddd; }
+    .window .tb .sides button { background: none; padding: 0 4px; color: var(--mute); }
+    .window .tb .sides button.on { color: var(--ink); text-decoration: underline; }
+    .card { position: relative; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,.7,.2,1); cursor: pointer; background: #fff; }
+    .card.flip { transform: rotateY(180deg); }
+    .card img { display: block; height: min(calc(100vh - 170px), 820px); width: auto; max-width: 86vw; object-fit: contain; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .card img.back { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotateY(180deg); }
+    .hint { position: absolute; bottom: 40px; left: 0; right: 0; text-align: center; color: #555; }
+    .meta { position: absolute; bottom: 8px; left: 0; right: 0; display: grid; grid-template-columns: var(--cols); }
+    .meta span { background: #fff; margin: 0 4px; padding: 4px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .meta span:empty { background: transparent; }
+
+    @media (max-width: 820px) {
+      :root { --cols: 48px 78px 1fr; }
+      .c4, .c5, .c6, .c7, .c8 { display: none !important; }
+      .rules span:nth-child(n+4) { display: none; }
+      .card img { height: auto; width: 84vw; max-height: calc(100vh - 190px); }
+    }
+  </style>
+</head>
+<body data-view="index">
+  <div class="chrome">
+    <span class="btn label">Archive</span>
+    <div class="row">
+      <button class="btn" data-view="index">◆ Index</button>
+      <button class="btn" data-view="collage">Collage</button>
+      <span class="btn label">{items.length} objects</span>
+    </div>
+  </div>
+  <a class="btn home" href="/">tybura.com</a>
+
+  <!-- INDEX -->
+  <section class="index" aria-label="Index">
+    <div class="rules grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="thead grid">
+      <button data-k="id" class="sorted c1">No. <i>↑</i></button>
+      <button data-k="decade" class="c2">Decade <i>↕</i></button>
+      <button data-k="title" class="c3">Title <i>↕</i></button>
+      <button data-k="type" class="c4">Type <i>↕</i></button>
+      <button data-k="process" class="c5">Process <i>↕</i></button>
+      <button data-k="size" class="c6">Size <i>↕</i></button>
+      <button data-k="pixels" class="c7">Scan <i>↕</i></button>
+      <button data-k="sides" class="c8">Sides <i>↕</i></button>
+    </div>
+    <div class="tbody" id="rows"></div>
+  </section>
+  <img class="peek" id="peek" alt="" />
+
+  <!-- COLLAGE -->
+  <section class="collage" id="collage" aria-label="Collage"></section>
+  <div class="wordmark" aria-hidden="true"><span>archive</span></div>
+  <label class="scale">scale <input id="scale" type="range" min="0.05" max="0.3" step="0.01" value="0.12" /> <output id="scaleOut">0.12</output></label>
+
+  <!-- ITEM -->
+  <div class="item" id="item" role="dialog" aria-modal="true">
+    <div class="rules grid" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="bar">
+      <button class="btn" id="close">close</button>
+      <button class="btn" id="prev">← prev</button>
+      <button class="btn" id="next">next →</button>
+    </div>
+    <div class="stage">
+      <div class="window">
+        <div class="tb"><span id="wtitle"></span><span class="sides"><button id="sFront" class="on">front</button><button id="sBack">back</button></span></div>
+        <div class="card" id="card">
+          <img id="front" alt="" />
+          <img id="back" class="back" alt="" />
+        </div>
+      </div>
+    </div>
+    <p class="hint">click the photo or press space to turn it over · ← → · esc</p>
+    <div class="meta" id="meta"></div>
+  </div>
+
+  <script is:inline define:vars={{ ITEMS: items }}>
+    const $ = (s) => document.querySelector(s);
+    const img = (id, side, thumb) => `/archive/${id}-${side}${thumb ? "-thumb" : ""}.webp`;
+    const keys = ["id", "decade", "title", "type", "process", "size", "pixels", "sides"];
+    ITEMS.forEach((i) => {
+      i.title = "Untitled #" + i.id;
+      i.size = (i.px[0] / i.dpi * 2.54).toFixed(1) + " × " + (i.px[1] / i.dpi * 2.54).toFixed(1) + " cm";
+      i.pixels = `[${i.px[0]} x ${i.px[1]}] ${i.dpi} dpi`;
+      i.sides = "front + back";
+    });
+    let sortK = "id", sortDir = 1;
+    
+    // ----- view switch -----
+    function setView(v) {
+      document.body.dataset.view = v;
+      document.querySelectorAll(".chrome [data-view]").forEach((b) => {
+        b.classList.toggle("on", b.dataset.view === v);
+        b.textContent = (b.dataset.view === v ? "◆ " : "") + (b.dataset.view === "index" ? "Index" : "Collage");
+      });
+      localStorage.setItem("archive-view", v);
+    }
+    document.querySelectorAll(".chrome [data-view]").forEach((b) => (b.onclick = () => setView(b.dataset.view)));
+
+    // ----- index -----
+    function renderRows() {
+      const list = [...ITEMS].sort((a, b) => {
+        const A = String(a[sortK] || "~"), B = String(b[sortK] || "~");
+        return (A > B ? 1 : A < B ? -1 : 0) * sortDir;
+      });
+      $("#rows").innerHTML =
+        list.map((i) => `<a class="tr" href="#${i.id}" data-id="${i.id}">${keys
+          .map((k, n) => `<span class="c${n + 1}">${(i[k] || "—")}</span>`).join("")}</a>`).join("") +
+        `<p class="count">${ITEMS.length} of ${ITEMS.length} objects · scanned front and back at 600 dpi</p>`;
+      const peek = $("#peek");
+      document.querySelectorAll(".tr").forEach((r) => {
+        r.onmouseenter = () => { peek.src = img(r.dataset.id, "a", true); peek.style.opacity = 1; };
+        r.onmouseleave = () => (peek.style.opacity = 0);
+        r.onmousemove = (e) => { peek.style.left = Math.min(e.clientX + 18, innerWidth - 190) + "px"; peek.style.top = Math.min(e.clientY + 18, innerHeight - 260) + "px"; };
+      });
+    }
+    document.querySelectorAll(".thead button").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.k;
+      sortDir = sortK === k ? -sortDir : 1; sortK = k;
+      document.querySelectorAll(".thead button").forEach((x) => { x.classList.toggle("sorted", x === b); x.querySelector("i").textContent = x === b ? (sortDir > 0 ? "↑" : "↓") : "↕"; });
+      renderRows();
+    }));
+
+    // ----- collage -----
+    function renderCollage() {
+      const s = parseFloat($("#scale").value);
+      $("#scaleOut").textContent = s.toFixed(2);
+      $("#collage").innerHTML = ITEMS.map((i, n) => {
+        const w = Math.round(i.px[0] * s);
+        const drop = [0, 90, 30, 140, 60, 10, 110][n % 7];
+        return `<a class="piece" href="#${i.id}" style="width:${w}px;margin-top:${drop}px">
+          <div class="dims">[${i.px[0]} x ${i.px[1]}]</div>
+          <img src="${img(i.id, "a", w < 420)}" width="${i.px[0]}" height="${i.px[1]}" loading="lazy" alt="${i.title}">
+          <div class="foot"><span>[${i.id}]</span><b>VIEW</b></div></a>`;
+      }).join("");
+    }
+    $("#scale").oninput = renderCollage;
+
+    // ----- item overlay -----
+    let current = -1;
+    function order() {
+      const rows = [...document.querySelectorAll(".tr")].map((r) => r.dataset.id);
+      return document.body.dataset.view === "index" && rows.length ? rows : ITEMS.map((i) => i.id);
+    }
+    function showSide(back) {
+      $("#card").classList.toggle("flip", back);
+      $("#sFront").classList.toggle("on", !back); $("#sBack").classList.toggle("on", back);
+    }
+    function open(id) {
+      const i = ITEMS.find((x) => x.id === id);
+      if (!i) return close(true);
+      current = id;
+      $("#front").src = img(id, "a"); $("#back").src = img(id, "b");
+      $("#front").alt = i.title + " (front)"; $("#back").alt = i.title + " (back)";
+      $("#wtitle").textContent = i.title;
+      $("#meta").innerHTML = keys.map((k, n) => `<span class="c${n + 1}">${i[k] || ""}</span>`).join("");
+      showSide(false);
+      const o = order(), k = o.indexOf(id);
+      $("#prev").disabled = k <= 0; $("#next").disabled = k >= o.length - 1;
+      $("#prev").style.opacity = k <= 0 ? .4 : 1; $("#next").style.opacity = k >= o.length - 1 ? .4 : 1;
+      $("#item").classList.add("open");
+      document.title = `${i.title} · Archive`;
+    }
+    function close(silent) {
+      $("#item").classList.remove("open"); current = -1;
+      document.title = "Archive · tybura.com";
+      if (!silent) history.pushState("", "", location.pathname);
+    }
+    function step(d) {
+      const o = order(), k = o.indexOf(current) + d;
+      if (k >= 0 && k < o.length) location.hash = o[k];
+    }
+    $("#card").onclick = () => showSide(!$("#card").classList.contains("flip"));
+    $("#sFront").onclick = () => showSide(false);
+    $("#sBack").onclick = () => showSide(true);
+    $("#close").onclick = () => close();
+    $("#prev").onclick = () => step(-1);
+    $("#next").onclick = () => step(1);
+    let tx = null;
+    $("#card").addEventListener("touchstart", (e) => (tx = e.touches[0].clientX), { passive: true });
+    $("#card").addEventListener("touchend", (e) => { if (tx !== null && Math.abs(e.changedTouches[0].clientX - tx) > 40) showSide(!$("#card").classList.contains("flip")); tx = null; });
+    addEventListener("keydown", (e) => {
+      if (current === -1) return;
+      if (e.key === "Escape") close();
+      if (e.key === " ") { e.preventDefault(); showSide(!$("#card").classList.contains("flip")); }
+      if (e.key === "ArrowLeft") step(-1);
+      if (e.key === "ArrowRight") step(1);
+    });
+    const route = () => { const h = location.hash.slice(1); h ? open(h) : close(true); };
+    addEventListener("hashchange", route);
+
+    renderRows(); renderCollage();
+    setView(new URLSearchParams(location.search).get("view") || localStorage.getItem("archive-view") || "index");
+    route();
+  </script>
+</body>
+</html>
