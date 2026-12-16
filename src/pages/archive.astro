@@ -226,11 +226,13 @@ const description = "Found family photographs and prints, scanned front and back
       renderRows();
     }));
 
-    // ----- collage -----
+    // ----- collage (random order, reshuffled on every visit) -----
+    const MIX = [...ITEMS];
+    for (let k = MIX.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [MIX[k], MIX[j]] = [MIX[j], MIX[k]]; }
     function renderCollage() {
       const s = parseFloat($("#scale").value);
       $("#scaleOut").textContent = s.toFixed(2);
-      $("#collage").innerHTML = ITEMS.map((i, n) => {
+      $("#collage").innerHTML = MIX.map((i, n) => {
         const w = Math.round(i.px[0] * s);
         const drop = [0, 90, 30, 140, 60, 10, 110][n % 7];
         return `<a class="piece" href="#TYB-${i.id}" style="width:${w}px;margin-top:${drop}px">
@@ -245,7 +247,7 @@ const description = "Found family photographs and prints, scanned front and back
     let current = -1;
     function order() {
       const rows = [...document.querySelectorAll(".tr")].map((r) => r.dataset.id);
-      return document.body.dataset.view === "index" && rows.length ? rows : ITEMS.map((i) => i.id);
+      return document.body.dataset.view === "index" && rows.length ? rows : MIX.map((i) => i.id);
     }
     function showSide(back) {
       $("#card").classList.toggle("flip", back);
