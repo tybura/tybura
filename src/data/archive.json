@@ -229,5 +229,93 @@
       1428
     ],
     "dpi": 600
+  },
+  {
+    "id": "0022",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2440,
+      1816
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0023",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2423,
+      1970
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0024",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2443,
+      1429
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0025",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2543,
+      1954
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0026",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2363,
+      1809
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0027",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2406,
+      1625
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0028",
+    "decade": "1980s",
+    "type": "Document",
+    "process": "Ink on paper",
+    "px": [
+      3387,
+      2245
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0029",
+    "decade": "1980s",
+    "type": "Passport",
+    "process": "Printed booklet, stamps",
+    "px": [
+      3200,
+      4229
+    ],
+    "dpi": 600
   }
 ]
