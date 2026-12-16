@@ -109,6 +109,8 @@ const description = "Found family photographs and prints, scanned front and back
     .window .tb #wtitle::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
     .window .tb .sides { display: flex; gap: 2px; }
     .window .tb .sides button { padding: 0 5px 1px; opacity: .55; }
+    .window .tb .tbr { display: flex; gap: 14px; }
+    .window .tb #sheets:empty { display: none; }
     .window .tb .sides button.on { opacity: 1; background: var(--ink); color: var(--y); }
     .card { position: relative; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.3,.7,.2,1); cursor: pointer; background: #fff; }
     .card.flip { transform: rotateY(180deg); }
@@ -168,14 +170,14 @@ const description = "Found family photographs and prints, scanned front and back
     </div>
     <div class="stage">
       <div class="window">
-        <div class="tb"><span id="wtitle"></span><span class="sides"><button id="sFront" class="on">front</button><button id="sBack">back</button></span></div>
+        <div class="tb"><span id="wtitle"></span><span class="tbr"><span class="sides" id="sheets"></span><span class="sides"><button id="sFront" class="on">front</button><button id="sBack">back</button></span></span></div>
         <div class="card" id="card">
           <img id="front" alt="" />
           <img id="back" class="back" alt="" />
         </div>
       </div>
     </div>
-    <p class="hint">click the photo or press space to turn it over · ← → · esc</p>
+    <p class="hint">click the photo or press space to turn it over · ← → · ↑ ↓ sheets · esc</p>
     <div class="meta" id="meta"></div>
   </div>
 
@@ -187,7 +189,7 @@ const description = "Found family photographs and prints, scanned front and back
       i.ref = i.title = "TYB-" + i.id;
       i.size = (i.px[0] / i.dpi * 2.54).toFixed(1) + " × " + (i.px[1] / i.dpi * 2.54).toFixed(1) + " cm";
       i.pixels = `[${i.px[0]} x ${i.px[1]}] ${i.dpi} dpi`;
-      i.sides = "front + back";
+      i.sides = i.sheets > 1 ? `${i.sheets} sheets, front + back` : "front + back";
     });
     let sortK = "ref", sortDir = 1;
     
@@ -253,6 +255,16 @@ const description = "Found family photographs and prints, scanned front and back
       $("#card").classList.toggle("flip", back);
       $("#sFront").classList.toggle("on", !back); $("#sBack").classList.toggle("on", back);
     }
+    let sheet = 1;
+    function setSheet(n) {
+      const i = ITEMS.find((x) => x.id === current); if (!i) return;
+      sheet = Math.min(Math.max(1, n), i.sheets || 1);
+      const pre = sheet === 1 ? "" : `p${sheet}-`;
+      $("#front").src = `/archive/${i.id}-${pre}a.webp`; $("#back").src = `/archive/${i.id}-${pre}b.webp`;
+      document.querySelectorAll("#sheets button").forEach((b) => b.classList.toggle("on", +b.dataset.s === sheet));
+      showSide(false);
+    }
+    $("#sheets").onclick = (e) => { const b = e.target.closest("button"); if (b) setSheet(+b.dataset.s); };
     function open(id) {
       const i = ITEMS.find((x) => x.id === id);
       if (!i) return close(true);
@@ -260,6 +272,8 @@ const description = "Found family photographs and prints, scanned front and back
       $("#front").src = img(id, "a"); $("#back").src = img(id, "b");
       $("#front").alt = i.title + " (front)"; $("#back").alt = i.title + " (back)";
       $("#wtitle").textContent = i.title;
+      $("#sheets").innerHTML = i.sheets > 1 ? Array.from({ length: i.sheets }, (_, n) => `<button data-s="${n + 1}">sheet ${n + 1}</button>`).join("") : "";
+      sheet = 1; document.querySelectorAll("#sheets button").forEach((b) => b.classList.toggle("on", b.dataset.s === "1"));
       $("#meta").innerHTML = keys.map((k, n) => `<span class="c${n + 1}">${i[k] || ""}</span>`).join("");
       showSide(false);
       const o = order(), k = o.indexOf(id);
@@ -292,6 +306,8 @@ const description = "Found family photographs and prints, scanned front and back
       if (e.key === " ") { e.preventDefault(); showSide(!$("#card").classList.contains("flip")); }
       if (e.key === "ArrowLeft") step(-1);
       if (e.key === "ArrowRight") step(1);
+      if (e.key === "ArrowDown") { e.preventDefault(); setSheet(sheet + 1); }
+      if (e.key === "ArrowUp") { e.preventDefault(); setSheet(sheet - 1); }
     });
     const route = () => { const h = location.hash.slice(1).replace(/^TYB-/i, ""); h ? open(h) : close(true); };
     addEventListener("hashchange", route);
