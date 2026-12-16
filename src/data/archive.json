@@ -152,5 +152,82 @@
       3715
     ],
     "dpi": 600
+  },
+  {
+    "id": "0015",
+    "decade": "1960s",
+    "type": "Photograph",
+    "process": "Gelatin silver print",
+    "px": [
+      2254,
+      1573
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0016",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2376,
+      1835
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0017",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2456,
+      1812
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0018",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2504,
+      1896
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0019",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2392,
+      1891
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0020",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2422,
+      1829
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0021",
+    "decade": "1980s",
+    "type": "Bank statement",
+    "process": "Machine print on paper",
+    "px": [
+      2426,
+      1428
+    ],
+    "dpi": 600
   }
 ]
