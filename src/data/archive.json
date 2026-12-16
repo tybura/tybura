@@ -318,5 +318,49 @@
     ],
     "dpi": 600,
     "sheets": 2
+  },
+  {
+    "id": "0030",
+    "decade": "1960s",
+    "type": "Document",
+    "process": "Ink on paper",
+    "px": [
+      4065,
+      5529
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0031",
+    "decade": "1960s",
+    "type": "Document",
+    "process": "Ink on paper",
+    "px": [
+      4784,
+      6943
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0032",
+    "decade": "1960s",
+    "type": "Document",
+    "process": "Ink on paper",
+    "px": [
+      4807,
+      6660
+    ],
+    "dpi": 600
+  },
+  {
+    "id": "0033",
+    "decade": "1990s",
+    "type": "Document",
+    "process": "Ink on paper",
+    "px": [
+      4928,
+      6949
+    ],
+    "dpi": 600
   }
 ]
