@@ -380,7 +380,7 @@ const fibers = svgNoise(0.012, 3, 5, "0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.05  -1
       "@context": "https://schema.org",
       "@graph": [
         { "@type": "WebSite", "@id": "https://www.tybura.com/#website", url: "https://www.tybura.com/", name: "tybura.com", alternateName: ["Tybura Garage", "Emil Tybura"], publisher: { "@id": "https://www.tybura.com/#person" } },
-        { "@type": "ProfilePage", "@id": "https://www.tybura.com/#profile", url: "https://www.tybura.com/", isPartOf: { "@id": "https://www.tybura.com/#website" }, dateModified: new Date().toISOString().slice(0, 10), mainEntity: { "@id": "https://www.tybura.com/#person" } },
+        { "@type": "ProfilePage", "@id": "https://www.tybura.com/#profile", url: "https://www.tybura.com/", isPartOf: { "@id": "https://www.tybura.com/#website" }, dateModified: new Date().toISOString().replace(/\.\d{3}Z$/, "Z"), mainEntity: { "@id": "https://www.tybura.com/#person" } },
         {
           "@type": "Person",
           "@id": "https://www.tybura.com/#person",
